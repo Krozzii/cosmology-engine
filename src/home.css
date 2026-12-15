@@ -1,0 +1,40 @@
+.lobby{position:absolute;inset:0;isolation:isolate;overflow:auto;display:grid;grid-template-rows:auto 1fr auto;padding:0 6.6vw 5vh;color:#f1eade;background:radial-gradient(ellipse at 71% 44%,#132737 0%,#08131f 47%,#030912 91%);--paper:#e9c990}
+.lobby canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+.lobby::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#040b14dc,transparent 59%),linear-gradient(0deg,#040b14 0%,transparent 22%);pointer-events:none}
+.mast,.mast>div,.libraryLinks{display:flex;align-items:center}
+.mast{height:clamp(72px,11vh,115px);gap:14px;border-bottom:1px solid #d3c49b2b}
+.mast>div{margin-right:auto;gap:12px;font-weight:600;font-size:17px;letter-spacing:-.45px}
+.mast>div svg{color:var(--paper);width:28px;height:28px}
+.mast button,.resume{color:#ccced0;font-size:14px}
+.lobby button{transition:color .2s,background .2s}
+.lobby button:focus-visible{outline-color:var(--paper)}
+.cover{align-self:center;padding:6vh 0 7vh 2vw}
+.folio{display:flex;align-items:center;color:var(--paper);font-size:11px;letter-spacing:.29em;text-transform:uppercase}
+.folio::after{content:"";margin-left:18px;width:94px;height:1px;background:linear-gradient(90deg,#c1a87b97,transparent)}
+.cover h1{font:normal clamp(65px,min(8.7vw,14vh),180px)/.91 Georgia,"Times New Roman",serif;letter-spacing:-.055em;color:#fcf2dc;margin:3vh 0 5vh;text-shadow:0 5px 38px #020710}
+.cover em{display:block;font-weight:400;padding-left:.47em;color:#eed4a5}
+.launch{justify-content:space-between;gap:34px;min-width:300px;background:linear-gradient(105deg,#f9e7be,#e4be80);padding:16px 22px;color:#191916;border:1px solid #fff0cf82;box-shadow:0 8px 24px #0004;border-radius:7px;font-size:16px;font-weight:600}
+.launch svg{width:21px;height:21px}
+.launch:hover{background:#ffe8bb;color:#15191b}
+.resume{margin-top:12px;padding:9px 2px;white-space:nowrap}
+.resume span{opacity:.75;max-width:16vw;overflow:hidden;text-overflow:ellipsis;border-left:1px solid #fff4;padding-left:10px}
+.libraryLinks{border-top:1px solid #d3c49b45;padding-top:3vh}
+.libraryLinks button{flex:1;justify-content:flex-start;gap:15px;font-size:clamp(14px,1.16vw,20px);padding:14px 3vw;border-radius:0}
+.libraryLinks button+button{border-left:1px solid #d3c49b35}
+.libraryLinks svg{color:var(--paper);width:22px;height:22px}
+.libraryLinks svg:last-child{margin-left:auto;color:#95a6b7;width:16px}
+.pref{margin:12px 0}
+.credits h3{color:var(--mint);border-top:1px solid var(--line);padding-top:15px;letter-spacing:.04em}
+.credits p{margin:3px 0 14px;color:#c3d1df}
+.credits a{color:var(--mint)}
+.quiet *,.quiet *::before,.quiet *::after{transition:none!important;animation:none!important}
+.noLabels .pin.label,.noLabels .pin.city span,.noLabels .worldlabels button,.noLabels .marker span{opacity:0;pointer-events:none}
+.noLabels :is(.pin,.marker,.worldlabels button):is(:hover,:focus-visible,.over,.selected,[aria-pressed=true]),.noLabels :is(.pin,.marker):is(:hover,:focus-visible,.over,.selected,[aria-pressed=true]) span{opacity:1;pointer-events:auto}
+.tree .guide{color:var(--mint);font-weight:600}
+@media(max-width:740px){
+ .mast{gap:0}.mast button{font-size:12px;padding:7px;gap:4px}.mast>div{font-size:0;gap:0}
+ .libraryLinks{display:block;padding-top:10px}.libraryLinks button{width:100%;padding:12px 4px}.libraryLinks button+button{border:0}
+ .cover{padding-left:0}.cover h1{font-size:min(18vw,10vh)}.resume span{display:none}
+ .launch{min-width:0;font-size:14px;gap:14px}
+ .lobby::before{background:linear-gradient(90deg,#040b14cf,transparent),linear-gradient(0deg,#040b14 15%,transparent 77%)}
+}

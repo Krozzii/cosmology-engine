@@ -1,0 +1,30 @@
+Cosmology Engine 1.0.0
+
+The MIT grant in LICENSE covers original engine code. Keep LICENSE and
+the public/licenses directory with redistributed builds.
+
+Loremapper (MIT, copyright 2026 Loremapper contributors)
+https://github.com/mercurial20/loremapper/tree/caea01e08ffa5296bfe21268f37f3d6ae851596b
+Selected generator, geography, names and settlement modules are under
+src/vendor/loremapper. Adaptations include extracted modules, worker
+integration and longitudinal wrapping for planetary territories.
+See src/vendor/loremapper/LICENSE and public/licenses/Loremapper.txt.
+The example textures, masks and geographic records are generated data.
+The upstream relief provenance note is retained in public/licenses/relief.md.
+The real-world relief libraries described there are not shipped.
+
+React Three Fiber 9.8.2 (MIT, Poimandres) — public/licenses/Fiber.txt.
+React, React DOM, Three.js, three-globe, r3f-globe, Lucide and runtime
+dependencies — versions, rights holders, original license text and
+attributions in public/licenses/dependencies.txt. This includes the
+Lucide and Feather notices and Apache 2.0 text for h3-js.
+See also public/licenses/h3-NOTICE.txt for the original Uber notice.
+TypeScript, Vite, Playwright and pngjs are development tools installed
+separately by npm. Their licenses remain in the installed packages.
+
+ArkFates Desire © 2026 Krozzii. All literary rights reserved.
+The title, Forsnight and literary material remain the author's property.
+The public sample illustrates the engine. Its procedural geography,
+additional names, counts and symbolic graphics do not establish canon.
+The MIT license does not grant rights to the literary work. No authorship
+or ownership of that work is attributed to AI tools.

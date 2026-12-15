@@ -1,0 +1,111 @@
+{
+  "cities": [
+    {
+      "name": "Selibridge",
+      "lat": 3.805560236316751,
+      "lng": 107.5648280984579,
+      "region": 2,
+      "capital": false
+    },
+    {
+      "name": "Belelcross",
+      "lat": 13.152866575458575,
+      "lng": -58.83523277050027,
+      "region": 0,
+      "capital": false
+    },
+    {
+      "name": "Goravale",
+      "lat": -36.88329111162862,
+      "lng": -29.40759529884761,
+      "region": 0,
+      "capital": false
+    },
+    {
+      "name": "Varelvale",
+      "lat": 60.08974451502212,
+      "lng": 25.453801459045337,
+      "region": 1,
+      "capital": false
+    },
+    {
+      "name": "Halicross",
+      "lat": -67.1870941465649,
+      "lng": -65.87520386846734,
+      "region": 0,
+      "capital": false
+    },
+    {
+      "name": "Draelhaven",
+      "lat": 58.822820185597706,
+      "lng": -22.46780830593778,
+      "region": 1,
+      "capital": false
+    },
+    {
+      "name": "Eldenwick",
+      "lat": 36.95972046433733,
+      "lng": -159.68664073898242,
+      "region": 1,
+      "capital": false
+    },
+    {
+      "name": "Ulistow",
+      "lat": -9.183354076621356,
+      "lng": -39.54535795277556,
+      "region": 0,
+      "capital": false
+    },
+    {
+      "name": "Osbridge",
+      "lat": -20.268956911836113,
+      "lng": 7.904233168001099,
+      "region": 0,
+      "capital": false
+    },
+    {
+      "name": "Falabrook",
+      "lat": -61.99282698496606,
+      "lng": 36.49363957819742,
+      "region": 0,
+      "capital": true
+    },
+    {
+      "name": "Kelenmoor",
+      "lat": 15.90531770770366,
+      "lng": 58.92339696837587,
+      "region": 1,
+      "capital": true
+    },
+    {
+      "name": "Corabrook",
+      "lat": -18.863906900427097,
+      "lng": 136.17735701759273,
+      "region": 2,
+      "capital": true
+    }
+  ],
+  "continents": [
+    {
+      "id": 0,
+      "areaKm2": 83135308.90211695,
+      "lat": -34.2333984375,
+      "lng": -17.3583984375,
+      "extreme": 7818
+    },
+    {
+      "id": 1,
+      "areaKm2": 70363843.46149781,
+      "lat": 50.6689453125,
+      "lng": 96.1962890625,
+      "extreme": 7167
+    },
+    {
+      "id": 2,
+      "areaKm2": 28600531.085555654,
+      "lat": -12.6123046875,
+      "lng": 124.1455078125,
+      "extreme": 5244
+    }
+  ]
+}

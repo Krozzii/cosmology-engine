@@ -1,0 +1,131 @@
+dialog.glass:has(> .creation-wizard) {
+  width: min(500px, calc(100vw - 32px));
+}
+
+.creation-wizard .wizard-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.creation-wizard .wizard-heading h3 {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.creation-wizard .wizard-heading span {
+  color: #afc1d4;
+  font-size: 12px;
+}
+
+.creation-wizard .wizard-types,
+.creation-wizard .wizard-appearance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.creation-wizard .wizard-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.creation-wizard .wizard-choice:hover,
+.creation-wizard .wizard-choice:has(:checked) {
+  background: #75dacc18;
+}
+
+.creation-wizard .wizard-choice:has(:checked) {
+  color: var(--mint);
+  border-color: #75dacc80;
+}
+
+.creation-wizard .wizard-choice input[type=radio] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.creation-wizard .wizard-seed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.creation-wizard .wizard-seed input {
+  margin-bottom: 0;
+}
+
+.creation-wizard .wizard-seed button {
+  min-height: 41px;
+  border: 1px solid var(--line);
+  color: var(--mint);
+}
+
+.creation-wizard input[type=color] {
+  height: 41px;
+  padding: 5px 8px;
+}
+
+.creation-wizard .wizard-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px 14px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.creation-wizard .wizard-summary dt,
+.creation-wizard .wizard-note {
+  color: #afc1d4;
+}
+
+.creation-wizard .wizard-summary dd {
+  max-height: 9em;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.creation-wizard .wizard-note {
+  margin-bottom: 0;
+}
+
+.creation-wizard .wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.creation-wizard .wizard-actions :first-child {
+  margin-right: auto;
+}
+
+.creation-wizard .wizard-actions :disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+@media (max-width: 390px) {
+  dialog.glass:has(> .creation-wizard) {
+    padding: 16px;
+  }
+
+  .creation-wizard .wizard-appearance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

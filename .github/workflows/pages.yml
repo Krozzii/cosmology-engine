@@ -1,0 +1,46 @@
+name: Deploy Cosmology Engine
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.13.1'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Check public files
+        run: |
+          test ! -e private
+          test ! -e dist/private
+          test -f dist/index.html
+          test -f dist/LICENSE
+          test -f dist/THIRD_PARTY_NOTICES
+          test -f dist/licenses/h3-NOTICE.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

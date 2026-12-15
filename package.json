@@ -1,0 +1,31 @@
+{
+  "name": "cosmology-engine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "test": "node tests/browser.mjs && node tests/editor.mjs && node tests/space.mjs && node tests/starter.mjs && node tests/symbolic.mjs && node tests/stellar.mjs && node tests/product.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "r3f-globe": "1.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "three-globe": "2.45.7",
+    "lucide-react": "1.53.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.2",
+    "typescript": "7.0.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.186.0",
+    "playwright": "1.65.2",
+    "pngjs": "7.0.0"
+  },
+  "license": "MIT"
+}
