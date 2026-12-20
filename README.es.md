@@ -2,11 +2,13 @@
 
 **Space. Time. Imagination.** · [English](README.md) · [Notas de lanzamiento](CHANGELOG.md)
 
-[GitHub](https://github.com/Krozzii/cosmology-engine) · [Demo en vivo](https://krozzii.github.io/cosmology-engine/) · [v1.2.0](https://github.com/Krozzii/cosmology-engine/releases/tag/v1.2.0)
+[GitHub](https://github.com/Krozzii/cosmology-engine) · [Demo en vivo](https://krozzii.github.io/cosmology-engine/) · [v1.2.1](https://github.com/Krozzii/cosmology-engine/releases/tag/v1.2.1)
 
 Crea mundos ficticios y explóralos en 3D, desde un planeta hasta cosmologías personalizadas y representaciones metaficcionales simbólicas. Funciona en el navegador, en español e inglés, sin cuentas, servicios de pago ni servidor de aplicación obligatorio.
 
-**v1.2.0 · Planetary & Cartographic Update**
+**v1.2.1 · Planetary & Cartographic Update**
+
+La plantilla pública de ArkFates Desire utiliza los nombres oficiales **VII · Codex Absoluto** y **VIII · Origen Primordial** en ambos idiomas.
 
 Abre Catálogo para buscar, filtrar por categoría y ámbito o marcar favoritos por proyecto. Selecciona un resultado para ir a su ubicación o consultar su ficha. Las demostraciones anteriores se encuentran en Proyectos → Archivo.
 

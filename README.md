@@ -2,11 +2,13 @@
 
 **Space. Time. Imagination.** · [Español](README.es.md) · [Release notes](CHANGELOG.md)
 
-[GitHub](https://github.com/Krozzii/cosmology-engine) · [Live demo](https://krozzii.github.io/cosmology-engine/) · [v1.2.0](https://github.com/Krozzii/cosmology-engine/releases/tag/v1.2.0)
+[GitHub](https://github.com/Krozzii/cosmology-engine) · [Live demo](https://krozzii.github.io/cosmology-engine/) · [v1.2.1](https://github.com/Krozzii/cosmology-engine/releases/tag/v1.2.1)
 
 Create fictional worlds and explore them in 3D, from a single planet to custom cosmologies and symbolic metafictional views. Continuum runs locally in your browser, in English or Spanish. No account, paid API or application server is required.
 
-**v1.2.0 · Planetary & Cartographic Update**
+**v1.2.1 · Planetary & Cartographic Update**
+
+The public ArkFates Desire template uses the official names **VII · Codex Absoluto** and **VIII · Origen Primordial** in both languages.
 
 Open Catalog to search, filter by category and parent, or star entities in a project. Select a result to go to its location or open its illustrated profile. Earlier demos are available in Projects → Archive.
 

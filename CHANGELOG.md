@@ -1,5 +1,11 @@
 # Changelog
 
+## Continuum v1.2.1
+
+**English** — Restored **VII · Codex Absoluto** and **VIII · Origen Primordial** in the public ArkFates Desire template in Spanish and English. Symbolic visuals, navigation and saved project formats are unchanged.
+
+**Español** — Se restauraron **VII · Codex Absoluto** y **VIII · Origen Primordial** en la plantilla pública de ArkFates Desire en español e inglés. Se conservan las representaciones simbólicas, la navegación y los formatos de los proyectos guardados.
+
 ## Continuum v1.2.0 — Planetary & Cartographic Update
 
 **Space. Time. Imagination.**

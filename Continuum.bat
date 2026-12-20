@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Continuum v1.2.0
+title Continuum v1.2.1
 pushd "%~dp0" || goto :folder
 where node.exe >nul 2>&1 || goto :missing
 where npm.cmd >nul 2>&1 || goto :missing
