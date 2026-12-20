@@ -1,3 +1,5 @@
+import {ProfileFields} from './ProfileFields'
+import {profileOf,preset} from './profiles'
 import {Notes,readNotes} from './Discovery'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {Dice5,X} from 'lucide-react'
@@ -64,7 +66,8 @@ export function Details({title,entity,submit,action='Guardar',close,systems,syst
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 export function Generator({system,done,close,source}:{system:System,done:(w:World)=>void,close:()=>void,source?:World}){
  const [seed,setSeed]=useState(()=>String(source?.seed??randomSeed()))
- const [land,setLand]=useState(()=>Math.round((source?.landFraction??.34)*100))
+ const [profile,setProfile]=useState(()=>source?profileOf(source):preset('terrestrial'))
+ const [land,setLand]=useState(()=>Math.min(65,Math.max(15,Math.round((source?.landFraction??.34)*100))))
  const [progress,setProgress]=useState<{progress:number,message:string}>()
  const [error,setError]=useState('')
  const request=useRef<AbortController|null>(null)
@@ -72,8 +75,8 @@ export function Generator({system,done,close,source}:{system:System,done:(w:Worl
  async function generate(form:FormData){
   const name=String(form.get('name')).trim()
   if(!name||progress)return
-  const world:World={id:uid(),description:'',radius:6371,...source,name,seed:Number(seed),landFraction:land/100,
-   template:String(form.get('template')),cities:[],continents:[],mask:'',texture:''}
+  const world:World={id:uid(),description:'',radius:6371, ...source,profile,surface:undefined,bakedColor:undefined,bakedLiquid:undefined,regions:undefined,pois:undefined,name,seed:Number(seed),landFraction:profile.type==='ocean'?.12:land/100,
+   template:String(form.get('template')??source?.template??'continents'),cities:[],continents:[],mask:'',texture:''}
   setError('')
   setProgress({progress:0,message:'Preparando terreno'})
   const controller=request.current=new AbortController()
@@ -91,10 +94,11 @@ export function Generator({system,done,close,source}:{system:System,done:(w:Worl
   <form onSubmit={e=>{e.preventDefault();generate(new FormData(e.currentTarget))}}>
    <fieldset disabled={!!progress}>
     <label>{tr('Nombre del planeta')}<input name="name" defaultValue={source?.name} maxLength={60} required pattern=".*\S.*"/></label>
-    <label>{tr('Plantilla')}<select name="template" defaultValue={source?.template}><option value="continents">{tr('Continentes')}</option><option value="pangaea">{tr('Supercontinente')}</option><option value="archipelago">{tr('Archipiélago')}</option></select></label>
+    <ProfileFields initial={profile} onChange={setProfile}/>
+    {profile.cartography&&profile.liquid&&<label>{tr('Plantilla')}<select name="template" defaultValue={source?.template}><option value="continents">{tr('Continentes')}</option><option value="pangaea">{tr('Supercontinente')}</option><option value="archipelago">{tr('Archipiélago')}</option></select></label>}
     <label htmlFor="seed">{tr('Semilla')}</label>
     <div className="row"><input id="seed" type="number" required min="0" max="4294967295" value={seed} onChange={e=>setSeed(e.target.value)}/><button type="button" aria-label={tr('Semilla aleatoria')} onClick={()=>setSeed(String(randomSeed()))}><Dice5/></button></div>
-    <label>{tr('Tierra')} {land} % · {tr('Océano')} {100-land} %<input type="range" min="15" max="65" step="1" value={land} onChange={e=>setLand(Number(e.target.value))}/></label>
+    {profile.cartography&&profile.liquid&&profile.type!=='ocean'&&<label>{tr('Tierra')} {land} % · {tr('Océano')} {100-land} %<input type="range" min="15" max="65" step="1" value={land} onChange={e=>setLand(Number(e.target.value))}/></label>}
     {source&&<label className="check"><input type="checkbox" required/>{bi('Reemplazar el mapa, sus ciudades y los cambios geográficos de este planeta. Esta acción no se puede deshacer.','Replace this planet’s map, cities and geographic edits. This cannot be undone.')}</label>}
    </fieldset>
    {progress&&<div role="status">{tr(progress.message)} · {progress.progress} %<progress max={100} value={progress.progress}/></div>}

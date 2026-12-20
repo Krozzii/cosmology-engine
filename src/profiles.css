@@ -1,0 +1,18 @@
+.planetFields summary,.filterProfiles summary{color:var(--mint);font-size:13px;cursor:pointer;padding:6px 0 12px}
+.planetFields p{font-size:13px;color:#b9ccdf}
+.traitGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+dialog .planetFields input[type=color]{height:38px;padding:3px}
+dialog .planetFields input[type=hidden]{display:none}
+.filterProfiles{margin-top:6px}
+.inventory .filterProfiles select{margin:0}
+.thumb .previewPlanet{border-radius:50%;width:34px;height:34px;box-shadow:inset -9px -3px 13px #000b,0 0 12px #ffffff20;background:radial-gradient(ellipse at 35% 25%,#ffffff38,transparent 55%),currentColor}
+.tiles .previewPlanet{width:80px;height:80px;box-shadow:inset -24px -8px 24px #000b,0 0 16px #ffffff20}
+.previewPlanet.bands{background:repeating-linear-gradient(174deg,transparent 0 5%,#4a55763d 7%,#ffffff3d 12%),currentColor}
+@media(max-width:600px){.filterProfiles[open]{max-height:19vh;overflow:auto}.filters select{font-size:12px}}
+
+.pin.label.feature span{color:#f9e4b8;font:italic 13px Georgia,serif;text-transform:none;letter-spacing:.5px}
+.pin.label.feature:is(.ocean,.sea,.river,.lake) span{color:#aee7ff}
+.pin.label.feature.ocean span{letter-spacing:2px;font-size:16px}
+.pin.label.feature i{display:none}
+.pin.label.area span{font-size:12px}
+.placing .pin{pointer-events:none}

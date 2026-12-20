@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {PNG} from 'pngjs'
 import {existsSync,readFileSync} from 'node:fs'
 const t=JSON.parse(readFileSync((process.env.TEST_URL||!existsSync('private/local-template.json')?'src/public-template.json':'private/local-template.json'),'utf8'))
+Object.assign(t,{world:'Mirintia',outer:'Outerversal'})
 const {symbol,dark,isolated}=t.views
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const p=await browser.newPage({viewport:process.env.BENCH?{width:1920,height:1080}:{width:1366,height:850},hasTouch:true})

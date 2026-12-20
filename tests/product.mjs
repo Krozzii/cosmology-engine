@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
-const local=(process.env.TEST_URL||!existsSync('private/local-template.json')?'src/public-template.json':'private/local-template.json')
+const local='src/public-template.json'
 const demo=existsSync(local)?JSON.parse(readFileSync(local,'utf8')):null
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const p=await browser.newPage({viewport:{width:1366,height:860}})
@@ -83,12 +83,12 @@ try{
   await ready()
   const data=await exportFile()
   const {project}=JSON.parse(data)
-  assert.deepEqual(['outer','higher','lower','universe','galaxy'].map(k=>project.nodes.filter(n=>n.kind===k).length),[1,2,4,8,16])
-  assert.equal(project.systems.length,24)
+  assert.deepEqual(['outer','higher','lower','universe','galaxy'].map(k=>project.nodes.filter(n=>n.kind===k).length),[1,2,4,9,21])
+  assert.equal(project.systems.length,39)
   const worlds=project.systems.flatMap(s=>s.worlds)
-  assert.equal(worlds.length,48)
-  assert.equal(worlds.filter(w=>w.deferred&&!w.texture&&!w.mask).length,47)
-  assert.equal(worlds[0].name,demo.world)
+  assert.equal(worlds.length,96)
+  assert.equal(worlds.filter(w=>w.deferred&&!w.texture&&!w.mask).length,95)
+  assert.equal(worlds[2].name,demo.world)
   await p.goto(home)
   const chooser=p.waitForEvent('filechooser')
   await click('Import cosmology')
@@ -105,17 +105,17 @@ try{
   await p.reload()
   await ready()
   const updated=JSON.parse(await exportFile()).project.systems.flatMap(s=>s.worlds)
-  assert.equal(updated.filter(w=>w.deferred).length,46)
+  assert.equal(updated.filter(w=>w.deferred).length,94)
   assert.equal(updated[1].radius,3990)
   assert.equal(updated[1].name,'Prueba Boreal')
-  assert.equal(updated[0].texture,worlds[0].texture)
+  assert.equal(updated[2].texture,worlds[2].texture)
   await click('View star system')
   await btn('Orbits').waitFor()
   await click('Projects');await click('Settings',menu)
   await click('Reset defaults')
   await click('Listo')
   await btn('Órbitas').waitFor()
-  console.log('Jerarquía 1/2/4/8/16/24/48, 47 recetas, exportación e importación, preferencias de fábrica OK')
+  console.log('Jerarquía 1/2/4/9/21/39/96, 95 recetas, exportación e importación, preferencias de fábrica OK')
  }
  assert.deepEqual(errors,[])
 }catch(error){console.log((await p.locator('body').innerText()).slice(-640));throw error}

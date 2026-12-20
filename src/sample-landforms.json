@@ -1,0 +1,290 @@
+[
+ {
+  "name": "Océano Eldria",
+  "kind": "ocean",
+  "region": -1,
+  "lat": 1.58203125,
+  "lng": -168.22265625
+ },
+ {
+  "name": "Lago Ulenwyn",
+  "kind": "lake",
+  "region": -1,
+  "lat": -29.00390625,
+  "lng": -105.99609375
+ },
+ {
+  "name": "Lago Halamark",
+  "kind": "lake",
+  "region": -1,
+  "lat": 22.32421875,
+  "lng": -16.34765625
+ },
+ {
+  "name": "Lago Oselland",
+  "kind": "lake",
+  "region": -1,
+  "lat": -55.72265625,
+  "lng": -15.29296875
+ },
+ {
+  "name": "Lago Seliheim",
+  "kind": "lake",
+  "region": -1,
+  "lat": 62.75390625,
+  "lng": -9.66796875
+ },
+ {
+  "name": "Lago Eldenost",
+  "kind": "lake",
+  "region": -1,
+  "lat": -47.98828125,
+  "lng": 12.12890625
+ },
+ {
+  "name": "Isla Ulelwyn",
+  "kind": "island",
+  "region": 8,
+  "lat": -10.01953125,
+  "lng": 136.58203125
+ },
+ {
+  "name": "Isla Halarheim",
+  "kind": "island",
+  "region": 9,
+  "lat": -41.30859375,
+  "lng": 128.84765625
+ },
+ {
+  "name": "Isla Keliheim",
+  "kind": "island",
+  "region": 10,
+  "lat": -14.58984375,
+  "lng": -90.87890625
+ },
+ {
+  "name": "Isla Pellenria",
+  "kind": "island",
+  "region": 11,
+  "lat": -12.48046875,
+  "lng": 20.56640625
+ },
+ {
+  "name": "Isla Queliost",
+  "kind": "island",
+  "region": 12,
+  "lat": -56.07421875,
+  "lng": 105.29296875
+ },
+ {
+  "name": "Isla Wynance",
+  "kind": "island",
+  "region": 13,
+  "lat": 79.98046875,
+  "lng": -120.05859375
+ },
+ {
+  "name": "Isla Tamimark",
+  "kind": "island",
+  "region": 14,
+  "lat": -26.89453125,
+  "lng": -119.00390625
+ },
+ {
+  "name": "Isla Oselost",
+  "kind": "island",
+  "region": 15,
+  "lat": -62.05078125,
+  "lng": 102.48046875
+ },
+ {
+  "name": "Cordillera de Isterelland",
+  "lat": -86.67244425649415,
+  "lng": 118.92264078719211,
+  "kind": "range",
+  "region": 3
+ },
+ {
+  "name": "Cordillera de Corelia",
+  "lat": 3.69411670341853,
+  "lng": -179.00329539894014,
+  "kind": "range",
+  "region": 2
+ },
+ {
+  "name": "Cordillera de Kelenost",
+  "lat": -1.0546875,
+  "lng": 142.3828125,
+  "kind": "range",
+  "region": 8
+ },
+ {
+  "name": "Cordillera de Isterwyn",
+  "lat": -72.50717939423438,
+  "lng": 30.5086222342224,
+  "kind": "range",
+  "region": 3
+ },
+ {
+  "name": "Cordillera de Rosaria",
+  "lat": 31.05573012183448,
+  "lng": -16.150907200900377,
+  "kind": "range",
+  "region": 1
+ },
+ {
+  "name": "Cordillera de Tamaia",
+  "lat": 26.3671875,
+  "lng": -98.0859375,
+  "kind": "range",
+  "region": 1
+ },
+ {
+  "name": "Cordillera de Quelarmark",
+  "lat": 43.9453125,
+  "lng": -67.1484375,
+  "kind": "range",
+  "region": 1
+ },
+ {
+  "name": "Cordillera de Draost",
+  "lat": 47.14041769909391,
+  "lng": 69.56723089650978,
+  "kind": "range",
+  "region": 0,
+  "areaId": "area-1"
+ },
+ {
+  "name": "Cordillera de Goria",
+  "lat": 13.0078125,
+  "lng": 38.3203125,
+  "kind": "range",
+  "region": 0,
+  "areaId": "area-7"
+ },
+ {
+  "name": "Cordillera de Halarost",
+  "lat": -53.95637519829177,
+  "lng": -119.53923072347216,
+  "kind": "range",
+  "region": 3
+ },
+ {
+  "name": "Río Kelelheim",
+  "lat": -7.3828125,
+  "lng": 73.4765625,
+  "kind": "river",
+  "region": 0,
+  "areaId": "area-6"
+ },
+ {
+  "name": "Río Mararia",
+  "lat": 34.8046875,
+  "lng": 81.9140625,
+  "kind": "river",
+  "region": 0,
+  "areaId": "area-1"
+ },
+ {
+  "name": "Río Kelelria",
+  "lat": -2.4609375,
+  "lng": 50.9765625,
+  "kind": "river",
+  "region": 0,
+  "areaId": "area-7"
+ },
+ {
+  "name": "Río Varoheim",
+  "lat": 21.4453125,
+  "lng": -74.8828125,
+  "kind": "river",
+  "region": 1
+ },
+ {
+  "name": "Río Lorarria",
+  "lat": 14.4140625,
+  "lng": 89.6484375,
+  "kind": "river",
+  "region": 0,
+  "areaId": "area-4"
+ },
+ {
+  "name": "Río Pellelia",
+  "lat": -87.5390625,
+  "lng": -54.4921875,
+  "kind": "river",
+  "region": 3
+ },
+ {
+  "name": "Río Halimark",
+  "lat": -5.2734375,
+  "lng": -175.4296875,
+  "kind": "river",
+  "region": 2
+ },
+ {
+  "name": "Río Rosoance",
+  "lat": -3.8671875,
+  "lng": 107.2265625,
+  "kind": "river",
+  "region": 0,
+  "areaId": "area-5"
+ },
+ {
+  "name": "Río Kelmark",
+  "lat": 3.1640625,
+  "lng": 60.1171875,
+  "kind": "river",
+  "region": 0,
+  "areaId": "area-7"
+ },
+ {
+  "name": "Río Falenheim",
+  "lat": 3.1640625,
+  "lng": 170.5078125,
+  "kind": "river",
+  "region": 2
+ },
+ {
+  "name": "Pico Eldaia",
+  "lat": -83.671875,
+  "lng": 38.671875,
+  "kind": "peak",
+  "region": 3
+ },
+ {
+  "name": "Pico Gorelheim",
+  "lat": -83.671875,
+  "lng": -175.078125,
+  "kind": "peak",
+  "region": 3
+ },
+ {
+  "name": "Pico Varenance",
+  "lat": 43.59375,
+  "lng": -66.796875,
+  "kind": "peak",
+  "region": 1
+ },
+ {
+  "name": "Pico Norelmark",
+  "lat": -84.375,
+  "lng": 61.875,
+  "kind": "peak",
+  "region": 3
+ },
+ {
+  "name": "Pico Coraland",
+  "lat": 33.046875,
+  "lng": -18.984375,
+  "kind": "peak",
+  "region": 1
+ },
+ {
+  "name": "Pico Pellaland",
+  "lat": 28.828125,
+  "lng": -51.328125,
+  "kind": "peak",
+  "region": 1
+ }
+]

@@ -1,0 +1,6 @@
+.pin.label.area span{letter-spacing:1px;font-size:10px;text-transform:none;font-weight:650;color:#ffe1a8}
+.pin.label.area.admin span{color:#c5def4;font-size:12px}
+.pin.label.area.natural span{color:#cee5b6;font-style:italic}
+.pin.label span{color:#f2f4e8;text-shadow:0 1px 2px #061021,0 0 3px #061021,0 0 7px #061021}
+.pin.city.landmark i{width:8px;height:8px;left:-4px;top:-4px}
+.pin.selected{z-index:4}

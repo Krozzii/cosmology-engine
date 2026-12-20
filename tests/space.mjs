@@ -43,6 +43,7 @@ const snap=async name=>{if(process.env.CAPTURE){await wait();await page.screensh
 try{
  await page.goto('http://127.0.0.1:5173/#editor')
  await page.getByRole('button',{name:'Proyectos',exact:true}).click({timeout:45000})
+ await page.getByText('Archivo',{exact:true}).click()
  await page.getByRole('button',{name:'Atlas de ejemplo',exact:true}).click()
  await visible('Oria')
  await page.getByLabel('Modo de exploración').selectOption('fast')

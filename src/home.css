@@ -38,3 +38,8 @@
  .launch{min-width:0;font-size:14px;gap:14px}
  .lobby::before{background:linear-gradient(90deg,#040b14cf,transparent),linear-gradient(0deg,#040b14 15%,transparent 77%)}
 }
+
+.mast>div span{font-size:19px;line-height:1.25}
+.mast>div em{display:block;color:var(--paper);font:italic 13px Georgia,serif;letter-spacing:.3px}
+@media(max-width:650px){.mast>div span{font-size:15px}.mast>div em{display:none}.mast>div svg{width:21px;margin-right:5px}}
+@media(max-width:420px){.mast button{font-size:0;gap:0}.mast button svg{width:20px;height:20px}}

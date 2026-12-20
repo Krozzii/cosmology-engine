@@ -2,7 +2,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
-const t=JSON.parse(await readFile((process.env.TEST_URL||!existsSync('private/local-template.json')?'src/public-template.json':'private/local-template.json'),'utf8'))
+const t=JSON.parse(await readFile('src/public-template.json','utf8'))
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const p=await browser.newPage({viewport:{width:1440,height:900}})
 const errors=[]

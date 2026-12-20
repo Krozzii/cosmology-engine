@@ -1,4 +1,5 @@
 const english: Record<string,string> = {
+ "Generando superficie":"Generating surface",
  "Aspecto estelar": "Star appearance",
  "Dorada": "Golden",
  "Rojiza": "Red",

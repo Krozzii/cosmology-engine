@@ -14,11 +14,11 @@ type Props={star:System,current:string,nav:typeof initial,selected?:string,motio
 function layout(star:System){
  const count=star.worlds.length
  const bodies=star.worlds.map((w,i)=>{
-  const distance=count===1?81:52+53*i/(count-1)
-  const phase=i===0?Math.PI+.47:i===1?.32:i*2.4
+  const distance=count===7?42+13*i:count===1?81:52+53*i/(count-1)
+  const phase=count===7?[.84,2.14,3.68,5.41,.14,2.74,4.55][i]:i===0?Math.PI+.47:i===1?.32:i*2.4
   const tilt=i===0?0:.13*Math.sin(i*1.9)
   const pos=new T.Vector3(Math.cos(phase),0,Math.sin(phase)).multiplyScalar(distance).applyAxisAngle(new T.Vector3(1,0,0),tilt)
-  const radius=clamp(11*Math.sqrt(w.radius/6371),6,13)*Math.min(1,Math.sqrt(4/count))
+  const radius=w.surface?clamp(8*Math.sqrt(w.radius/6371),5,15):clamp(11*Math.sqrt(w.radius/6371),6,13)*Math.min(1,Math.sqrt(4/count))
   return {id:w.id,pos,radius,distance,tilt}
  })
  return [...bodies,{id:star.id,pos:new T.Vector3(),radius:18,distance:0,tilt:0}]

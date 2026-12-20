@@ -1,3 +1,4 @@
+import {product} from './identity'
 import {pixelRatio} from './preferences'
 import {memo,useEffect,useRef} from 'react'
 import {ArrowRight,ArrowUpRight,BookOpen,FolderOpen,Orbit,Plus,Settings2,Upload,Undo2} from 'lucide-react'
@@ -107,7 +108,7 @@ export function Home({action,last,busy}:{action:(id:StartAction)=>void,last:stri
  const split=name.lastIndexOf(' ')
  return <div className="lobby">
   <Chart/>
-  <div className="mast"><div><Orbit/>Cosmology Engine</div>
+  <div className="mast"><div><Orbit/><span>{product.name}<em>{product.motto}</em></span></div>
    <button onClick={()=>action('about')}><BookOpen/>{t('Acerca del proyecto','About the project')}</button>
    <button onClick={()=>action('settings')}><Settings2/>{t('Configuración','Settings')}</button>
   </div>
@@ -143,8 +144,9 @@ export function Settings({close}:{close:()=>void}){
 export function About({close}:{close:()=>void}){
  return <Modal title={t('Acerca del proyecto','About the project')} close={close}>
  <div className="credits">
+ <h2>{product.name} · v{product.version} — {product.update}</h2><p>{product.motto}</p>
  <h3>{t('Autoría y dirección','Authorship and direction')}</h3>
- <strong>Krozzii</strong><p>{t('Concepto original, autoría literaria, dirección creativa, diseño del producto y validación.','Original concept, literary authorship, creative direction, product design and validation.')}</p>
+ <strong>{product.creator}</strong><p>{t('Concepto original, autoría literaria, dirección creativa, diseño del producto y validación.','Original concept, literary authorship, creative direction, product design and validation.')}</p>
  <h3>{t('Asistencia tecnológica','Technology assistance')}</h3>
  <strong>ChatGPT</strong><p>{t('Asistencia conceptual, planificación y propuestas técnicas.','Conceptual assistance, planning and technical proposals.')}</p>
  <strong>OpenAI Codex</strong><p>{t('Implementación técnica asistida por IA y pruebas.','AI-assisted implementation and testing.')}</p>

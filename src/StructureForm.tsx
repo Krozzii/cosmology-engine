@@ -35,7 +35,7 @@ export function StructureForm({error,project,current,existing,close,save,remove}
   const data=new FormData(e.currentTarget),get=(key:string)=>String(data.get(key)??'').trim()
   const relations=edges.slice()
   if(transcend&&data.has('attach'))relations.push({type:'transcendence',target:here.id})
-  save({...readNotes(data),id,kind,name:get('name'),description:get('description'),source:get('source'),parent:get('parent'),
+  save({favorite:existing?.favorite,images:existing?.images,...readNotes(data),id,kind,name:get('name'),description:get('description'),source:get('source'),parent:get('parent'),
    seed:Number(seed),color:get('color'),shape:(get('shape')||'spiral') as Structure['shape'],density:Number(get('density')||2),
    links:relations.filter((l,i)=>relations.findIndex(t=>t.type===l.type&&t.target===l.target)===i),
    quantity,count:quantity==='finite'?get('count'):undefined},!!attach&&data.has('attach'))

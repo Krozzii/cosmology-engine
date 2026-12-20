@@ -1,0 +1,144 @@
+{
+  "seed": 161247,
+  "radius": 6371,
+  "landFraction": 0.34,
+  "template": "continents",
+  "continents": [
+    {
+      "lat": -2.28515625,
+      "lng": 72.94921875,
+      "id": 0,
+      "name": "Sefarudus",
+      "description": "Regiones templadas y extensas zonas habitables. Geografía experimental.",
+      "areaKm2": 72353765.1961603,
+      "extreme": 3925.816162109375
+    },
+    {
+      "lat": 29.70703125,
+      "lng": -39.90234375,
+      "id": 1,
+      "name": "Valerudus",
+      "description": "Grandes cordilleras, bosques y sistemas fluviales. Geografía experimental.",
+      "areaKm2": 56137993.67534794,
+      "extreme": 4601.18798828125
+    },
+    {
+      "lat": -3.69140625,
+      "lng": 178.76953125,
+      "id": 2,
+      "name": "Nemeria",
+      "description": "Regiones tropicales y subtropicales. Geografía experimental.",
+      "areaKm2": 6927138.789664292,
+      "extreme": 1890.017578125
+    },
+    {
+      "lat": -55.37109375,
+      "lng": -58.88671875,
+      "id": 3,
+      "name": "Astravus",
+      "description": "Territorios fríos y costas accidentadas. Geografía experimental.",
+      "areaKm2": 42971663.14954916,
+      "extreme": 7589.28369140625
+    }
+  ],
+  "cities": [
+    {
+      "id": "80a09ba8-5c02-4b8f-8e16-b0cd85b4c11c",
+      "name": "Micos",
+      "lat": 39.19921875,
+      "lng": 88.06640625,
+      "region": 0,
+      "areaId": "area-1",
+      "capital": true,
+      "description": "Capital continental de Sefarudus, en Mucontria. Ubicación experimental."
+    }
+  ],
+  "regions": [
+    {
+      "id": "area-1",
+      "name": "Mucontria",
+      "continent": 0,
+      "code": 3,
+      "description": "Región septentrional de Sefarudus. Límites experimentales."
+    },
+    {
+      "id": "area-2",
+      "name": "Misor",
+      "continent": 0,
+      "code": 8,
+      "description": "Región meridional de Sefarudus. Límites experimentales."
+    },
+    {
+      "id": "area-3",
+      "name": "Mesoria",
+      "continent": 0,
+      "code": 6,
+      "description": "Región administrativa de Sefarudus. Límites experimentales."
+    },
+    {
+      "id": "area-4",
+      "name": "Castridus",
+      "continent": 0,
+      "code": 5,
+      "description": "Región administrativa de Sefarudus. Límites experimentales."
+    },
+    {
+      "id": "area-5",
+      "name": "Velcontria",
+      "continent": 0,
+      "code": 7,
+      "description": "Región administrativa de Sefarudus. Límites experimentales."
+    },
+    {
+      "id": "area-6",
+      "name": "Sermir",
+      "continent": 0,
+      "code": 2,
+      "description": "Región administrativa de Sefarudus. Límites experimentales."
+    },
+    {
+      "id": "area-7",
+      "name": "Mavirus",
+      "continent": 0,
+      "code": 1,
+      "description": "Región administrativa de Sefarudus. Límites experimentales."
+    },
+    {
+      "id": "area-8",
+      "name": "Asterudus",
+      "continent": 0,
+      "code": 4,
+      "description": "Región administrativa de Sefarudus. Límites experimentales."
+    }
+  ],
+  "pois": [
+    {
+      "id": "b438a14b-2819-4c25-bdb9-e1217ec51c57",
+      "name": "Palac Ar",
+      "lat": 46.93359375,
+      "lng": 84.90234375,
+      "region": 0,
+      "areaId": "area-1",
+      "description": "Residencia gubernamental. Arquitectura neoclásica monumental con infraestructura ARK integrada."
+    },
+    {
+      "id": "1b0de26c-383e-4818-bd1b-db9f7efe103d",
+      "name": "Palageus OS",
+      "lat": 52.20703125,
+      "lng": 72.94921875,
+      "region": 0,
+      "areaId": "area-1",
+      "description": "Sede del Alto Mando Imperial. Arquitectura institucional monumental y tecnología integrada."
+    },
+    {
+      "id": "1f8871ad-3a47-42ad-8783-88b1b0d34c63",
+      "name": "Mansión Bugerns",
+      "lat": -32.51953125,
+      "lng": 77.16796875,
+      "region": 0,
+      "areaId": "area-2",
+      "description": "Residencia aristocrática familiar en Misor. Arquitectura neoclásica elegante."
+    }
+  ],
+  "territories": true
+}

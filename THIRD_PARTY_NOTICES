@@ -1,4 +1,4 @@
-Cosmology Engine 1.0.0
+Continuum 1.2.0 — Planetary & Cartographic Update
 
 The MIT grant in LICENSE covers original engine code. Keep LICENSE and
 the public/licenses directory with redistributed builds.
@@ -23,7 +23,7 @@ TypeScript, Vite, Playwright and pngjs are development tools installed
 separately by npm. Their licenses remain in the installed packages.
 
 ArkFates Desire © 2026 Krozzii. All literary rights reserved.
-The title, Forsnight and literary material remain the author's property.
+The title, literary names and literary material remain the author's property.
 The public sample illustrates the engine. Its procedural geography,
 additional names, counts and symbolic graphics do not establish canon.
 The MIT license does not grant rights to the literary work. No authorship

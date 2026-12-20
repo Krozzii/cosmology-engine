@@ -1,12 +1,17 @@
 import { existsSync, readFileSync } from 'node:fs'
 const local = new URL('./private/local-template.json',import.meta.url)
+const sample=JSON.parse(readFileSync(new URL('./src/public-template.json',import.meta.url),'utf8'))
 import { defineConfig } from 'vite'
 
+function editorialViews(){
+ const {views,viewsEn}=JSON.parse(readFileSync(local,'utf8'))
+ return {views,viewsEn}
+}
 export default defineConfig(({command,isPreview})=>({
   base:'./',
   define: {
     __LOCAL_TEMPLATE__: command==='serve' && !isPreview && existsSync(local)
-      ? JSON.stringify(JSON.parse(readFileSync(local,'utf8'))) : JSON.stringify(JSON.parse(readFileSync(new URL('./src/public-template.json',import.meta.url),'utf8')))
+      ? JSON.stringify({...sample,...editorialViews()}) : JSON.stringify(sample)
   },
   plugins:[{
     name:'local-project-boundary',

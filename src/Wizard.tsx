@@ -1,3 +1,5 @@
+import {ProfileFields,term} from './ProfileFields'
+import {preset} from './profiles'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Dice5 } from 'lucide-react'
 import { bi as t } from './preferences'
@@ -44,6 +46,7 @@ export function Wizard({ project, current, close, done }: WizardProps) {
   const [density, setDensity] = useState<Structure['density']>(2)
   const [light, setLight] = useState<NonNullable<System['light']>>('gold')
   const [template, setTemplate] = useState<GenerationRequest['template']>('continents')
+  const [profile,setProfile]=useState(()=>preset('terrestrial'))
   const [land, setLand] = useState(34)
   const [location, setLocation] = useState('')
   const [galaxy, setGalaxy] = useState('')
@@ -115,7 +118,7 @@ export function Wizard({ project, current, close, done }: WizardProps) {
     let next: Project
     if (kind === 'world') {
       const world: World & { deferred: true } = {
-        ...details, id, deferred: true, seed: Number(seed), radius: 6371, landFraction: land / 100,
+        ...details, id, profile, deferred: true, seed: Number(seed), radius: 6371, landFraction: profile.type==='ocean'?.12:land / 100,
         template, texture: '', mask: '', continents: [], cities: [],
       }
       const target = systems.find(system => system.id === location)
@@ -208,14 +211,15 @@ export function Wizard({ project, current, close, done }: WizardProps) {
           <button type="button" aria-label={t('Semilla aleatoria', 'Random seed')} onClick={() => setSeed(randomSeed())}><Dice5 /></button>
         </div>
         {kind === 'world' && <>
-          <label>{t('Plantilla', 'Template')}
+          <ProfileFields initial={profile} onChange={setProfile}/>
+          {profile.cartography&&profile.liquid&&<label>{t('Plantilla', 'Template')}
             <select value={template} onChange={event => setTemplate(event.target.value as typeof template)}>
               {templates.map(value => <option key={value} value={value}>{templateLabels[value]}</option>)}
             </select>
-          </label>
-          <label>{t(`Tierra ${land} % · Océano ${100 - land} %`, `Land ${land}% · Ocean ${100 - land}%`)}
+          </label>}
+          {profile.cartography&&profile.liquid&&profile.type!=='ocean'&&<label>{t(`Tierra ${land} % · Océano ${100 - land} %`, `Land ${land}% · Ocean ${100 - land}%`)}
             <input type="range" min={15} max={65} step={1} value={land} onChange={event => setLand(Number(event.target.value))} />
-          </label>
+          </label>}
         </>}
         {sceneStructure && mode === 'manual' && <div className="wizard-appearance">
           <label>{t('Color', 'Color')}<input type="color" value={color} onChange={event => setColor(event.target.value)} /></label>
@@ -270,7 +274,7 @@ export function Wizard({ project, current, close, done }: WizardProps) {
           {kind === 'world' && !systemName && galaxyName && <><dt>{t('Galaxia', 'Galaxy')}</dt><dd>{galaxyName}</dd></>}
           {kind === 'system' && <><dt>{t('Aspecto estelar', 'Star appearance')}</dt><dd>{lightLabels[light]}</dd></>}
           {seeded && <><dt>{t('Semilla', 'Seed')}</dt><dd>{seed}</dd></>}
-          {kind === 'world' && <><dt>{t('Plantilla', 'Template')}</dt><dd>{templateLabels[template]} · {t(`${land} % de tierra`, `${land}% land`)}</dd></>}
+          {kind === 'world' && <><dt>{t('Plantilla', 'Template')}</dt><dd>{term(profile.type)}{profile.cartography&&profile.liquid?' · '+templateLabels[template]:''}</dd></>}
           {sceneStructure && <><dt>{t('Apariencia', 'Appearance')}</dt><dd>{mode === 'procedural' ? t('Procedural', 'Procedural') : `${color}${kind === 'galaxy' ? ` · ${shapeLabels[shape]}` : ''}${kind === 'galaxy' || kind === 'universe' ? ` · ${densityLabels[density - 1]}` : ''}`}</dd></>}
           {hasAttach && attach && <><dt>{t('Incluye', 'Includes')}</dt><dd>{attachTarget}</dd></>}
         </dl>

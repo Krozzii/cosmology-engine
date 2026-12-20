@@ -1,3 +1,15 @@
+import {MapLayers,areaNames,featureNames} from './MapLayers'
+import {ProfileFields,term} from './ProfileFields'
+import {profileOf, type PlanetProfile} from './profiles'
+import type {Area} from './data'
+import {product} from './identity'
+import {Catalog} from './Catalog'
+import {ProjectList} from './ProjectList'
+import type {Entry} from './entityIndex'
+import {LayoutGrid,PanelRight} from 'lucide-react'
+import {Gallery} from './Gallery'
+import {territory,type Operation} from './territory'
+import {gaseous} from './planets'
 import {Home,Settings,About,type StartAction} from './Home'
 import {Wizard} from './Wizard'
 import {setPrefs,usePrefs,motionPreference,bi} from './preferences'
@@ -15,15 +27,15 @@ import {kinds,levels,links,sceneKind,targets,validGraph,unlink,type Structure} f
 import {invalidate} from '@react-three/fiber'
 import {useCallback,useEffect,useRef,useState,memo} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Orbit,ChevronRight,ChevronDown,PanelLeft,Globe2,Mountain,MapPin,Plus,Minus,LocateFixed,CloudOff,Check,Pencil,X,Sun,Building2,ArrowUpRight,Layers,FolderOpen,Download,Upload,Trash2,MapPinPlus,Map as MapIcon,ArrowUp,Move,Settings2} from 'lucide-react'
-import {coordinates,initial,uid,load,persist,example,type Library,type Location,type Named,type Selection,type World,type Project,type System} from './data'
+import {BookImage,Orbit,ChevronRight,ChevronDown,PanelLeft,Globe2,Mountain,MapPin,Plus,Minus,LocateFixed,CloudOff,Check,Pencil,X,Sun,Building2,ArrowUpRight,Layers,FolderOpen,Download,Upload,Trash2,MapPinPlus,Map as MapIcon,ArrowUp,Move,Settings2} from 'lucide-react'
+import {coordinates,initial,uid,load,persist,type Library,type Location,type Named,type Selection,type World,type Project,type System} from './data'
 import {downloadProject,importProject} from './portable'
 import {Scene,Planets} from './Scene'
 import {Details,Generator,Modal} from './Dialogs'
 import './style.css'
 import './editor.css'
 
-type Dialog='regenerate'|'settings'|'about'|'guide'|'wizard'|'structure'|'projects'|'newProject'|'project'|'newSystem'|'system'|'newWorld'|'planet'|'newCity'|'entity'|'deleteCity'|'deleteWorld'|'deleteSystem'
+type Dialog='layers'|'catalog'|'card'|'sun'|'newPOI'|'editPOI'|'newArea'|'editArea'|'newLand'|'deleteGeo'|'regenerate'|'settings'|'about'|'guide'|'wizard'|'structure'|'projects'|'newProject'|'project'|'newSystem'|'system'|'newWorld'|'planet'|'newCity'|'entity'|'deleteCity'|'deleteWorld'|'deleteSystem'
 const first=(project:Project,focus?:string)=>{
  const last=focus??localStorage.getItem('last/'+project.id)??project.focus
  const selected=project.nodes?.find(n=>n.id===last)??(!project.systems.length?project.nodes?.[0]:undefined)
@@ -45,7 +57,7 @@ function collapsedBranches(project:Project,id:string){
 function Editor({library}:{library:Library}){
  const [{catalog,project},setLibrary]=useState(library)
  const [{sid,wid,system},setView]=useState(()=>first(library.project))
- const {mode,orbits:rings,lang}=usePrefs()
+ const {mode,orbits:rings,lang,layers}=usePrefs()
  const [home,setHome]=useState(location.hash!=='#editor')
  const [progress,setProgress]=useState(0)
  const [retry,setRetry]=useState(0)
@@ -54,10 +66,11 @@ function Editor({library}:{library:Library}){
  const [layer,setLayer]=useState('')
  const [flat,setFlat]=useState(false)
  const [selection,choose]=useState<Selection>(null)
- const [placing,place]=useState<'new'|'move'|null>(null)
+ const [placing,place]=useState<'new'|'move'|'movePOI'|'area'|'continent'|'poi'|'paint'|'erase'|null>(null)
  const [point,setPoint]=useState<Location>()
  const [dialog,show]=useState<Dialog|null>(null)
  const [explore,setExplore]=useState(innerWidth>=900)
+ const [hiddenInspector,hideInspector]=useState('')
  const [list,setList]=useState(false)
  const [land,setLand]=useState(true)
  const [status,setStatus]=useState('Guardado local')
@@ -70,6 +83,11 @@ function Editor({library}:{library:Library}){
  const star=systems.find(s=>s.id===sid)
  const world=star?.worlds.find(w=>w.id===wid)
  const cities=world?.cities??[],continents=world?.continents??[]
+ const [brush,setBrush]=useState(12)
+ const painting=useRef(false),currentProject=useRef(project)
+ currentProject.current=project
+ const areas=world?.regions??[],pois=world?.pois??[]
+ const area=areas.find(a=>a.id===selection),poi=pois.find(o=>o.id===selection)
  const city=cities.find(c=>c.id===selection)
  const region=typeof selection==='number'?continents[selection]:undefined
  const entity=system?undefined:region??city
@@ -137,7 +155,7 @@ function Editor({library}:{library:Library}){
    if(!s)return
    if(s.galaxy)history.set(s.galaxy,s.id)
    if(id===s.id){
-    const last=s.worlds.find(w=>w.id===history.get(id))??s.worlds[0]
+    const last=s.worlds.find(w=>w.id===history.get(id))??s.worlds.find(w=>w.surface==='temperate')??s.worlds[0]
     setView({sid:id,wid:last?.id??'',system:true})
     Object.assign(nav,{systemZoom:1,panX:0,panY:0,focus:""})
     setFlat(false);select(null)
@@ -228,14 +246,23 @@ function Editor({library}:{library:Library}){
       {land&&!continents.length&&<p>{tr('Solo islas')}</p>}
       <button aria-expanded={list} onClick={()=>setList(!list)}><Building2/>{tr('Ciudades')}{list?<ChevronDown/>:<ChevronRight/>}</button>
       {list&&cities.map(c=><button key={c.id} className={'child '+(city===c?'on':'')} onClick={()=>focus(c.id)}>{c.name}</button>)}
-      {list&&<button className="child" onClick={()=>{select(null);place('new')}}><Plus/>{tr('Añadir ciudad')}</button>}
+      {!gaseous(w)&&<>
+      <details className="geoList" open={!!(areas.length||pois.length)}>
+       <summary>{bi('Regiones y lugares','Regions and places')}</summary>
+       {areas.map(a=><button key={a.id} className={area===a?'child on':'child'} onClick={()=>{select(a.id);setLayer(wid)}}><Layers/>{a.name}</button>)}
+       {pois.map(o=><button key={o.id} className={poi===o?'child on':'child'} onClick={()=>focus(o.id)}><MapPin/>{o.name}</button>)}
+       <button onClick={()=>place('area')}><Plus/>{bi('Nueva región','New region')}</button>
+       <button onClick={()=>place('poi')}><Plus/>{bi('Nuevo punto de interés','New point of interest')}</button>
+       <button onClick={()=>place('continent')}><Plus/>{bi('Nuevo continente','New continent')}</button>
+      </details></>}
+      {list&&!gaseous(w)&&<button className="child" onClick={()=>{select(null);place('new')}}><Plus/>{tr('Añadir ciudad')}</button>}
      </div>}
     </div>)}</div></div>}
  function close(){show(null);setError('')}
  function change(next:Project){
   if(next.focus&&next.id===project.id)next={...next,focus:undefined}
   const updated={project:next,catalog:{...catalog,[next.id]:next.name}}
-  setLibrary(updated);close()
+  setLibrary(updated);if(dialog!=='card'&&dialog!=='catalog')close()
   const token=++revision.current
   setStatus('Guardando')
   persist(updated).then(()=>{if(revision.current===token)setStatus('Guardado local')}).catch(()=>{
@@ -247,25 +274,28 @@ function Editor({library}:{library:Library}){
   const view=first(next,focus)
   history.clear();selections.clear();poses.clear();setFolded(collapsedBranches(next,view.sid))
   change(next);setView(view);choose(null);place(null);setFlat(false);setExplore(true)
-  Object.assign(nav,initial)
+  const w=next.systems.flatMap(s=>s.worlds).find(w=>w.id===view.wid)
+  const c=w?.surface==='temperate'&&w.continents[0]
+  Object.assign(nav,initial,c?{lat:c.lat,lng:c.lng}:{})
  }
  function start(action:StartAction){
   if(action==='explore')void task(async()=>{
    const next=(await load(template?defaultId:'demo')).project
    const entry=next.systems.flatMap(s=>s.worlds)
-   activate(next,entry.find(w=>w.seed===template?.seed)?.id??entry[0]?.id)
+   activate(next,entry.find(w=>w.surface==='temperate')?.id??entry[0]?.id)
   })
   else if(action==='continue')activate(project)
   else if(action==='import')file.current?.click()
   else show(action==='create'?'wizard':action)
  }
+ const pendingCard=useRef('')
  const pending=!home&&!system&&world?.deferred===true
  useEffect(()=>{
   if(!pending||!world)return
   const controller=new AbortController()
   setProgress(0);failGeneration(false)
   materialize(world,controller.signal,value=>setProgress(value)).then(w=>{
-   if(!controller.signal.aborted)updateWorld(w)
+   if(!controller.signal.aborted){updateWorld(w);if(pendingCard.current===w.id)show('card');pendingCard.current=''}
   }).catch(()=>{if(!controller.signal.aborted)failGeneration(true)})
   return ()=>controller.abort()
  },[pending,world,retry])
@@ -292,20 +322,105 @@ function Editor({library}:{library:Library}){
   if(innerWidth<900)setExplore(false)
  },[systems,sid,wid,nav,select,flat,system,selection,selections,history])
  function focus(id:number|string){
-  const p=typeof id==='number'?continents[id]:cities.find(c=>c.id===id)
+  const p=typeof id==='number'?continents[id]:cities.find(c=>c.id===id)??pois.find(o=>o.id===id)
   if(!p)return
   invalidate();select(id);Object.assign(nav,{lat:p.lat,lng:p.lng,zoom:flat?2:typeof id==='number'?1.12:1.65})
  }
+ function patchEntity(target:Named,values:Partial<Named>,sunHost?:System){
+  if(sunHost){updateStar({...sunHost,sun:{...target,...values}});return}
+  function patch<T extends Named>(o:T):T{return target===o?{...o,...values}:o}
+  function apply(w:World){
+   if(w===target)return patch(w)
+   if(![w.continents,w.cities,w.regions,w.pois].some(arr=>arr?.some(v=>v===target)))return w
+   return {...w,continents:w.continents.map(patch),cities:w.cities.map(patch),regions:w.regions?.map(patch),pois:w.pois?.map(patch)}
+  }
+  change({...project,nodes:nodes.map(patch),systems:systems.map(s=>({...patch(s),worlds:s.worlds.map(apply)}))})
+ }
+ function gallery(target:Named,sunHost?:System){
+  return <Gallery entity={target} save={images=>{
+   if(currentProject.current===project)patchEntity(target,{images},sunHost)
+  }}/>
+ }
+ function locateEntry(row:Entry,card:boolean){
+  const {world:w,system:s,kind,id,point}=row
+  close();select(null);hideInspector('');setFlat(false);setLayer('')
+  setFolded(collapsedBranches(project,s?.id??String(id)))
+  if(!w){
+   see(s?.id??String(id))
+   if(kind==='sun'){select(s!.id);focusBody(s!.id)}
+   else if(card)show('card')
+  }else{
+   setView({sid:s!.id,wid:w.id,system:false})
+   history.set(s!.id,w.id)
+   if(s!.galaxy)history.set(s!.galaxy,s!.id)
+   const center=point??w.continents[0]
+   Object.assign(nav,initial,center?{lat:center.lat,lng:center.lng}:{})
+   if(kind==='world'){if(card&&w.deferred)pendingCard.current=w.id;else if(card)show('card')}
+   else{
+    select(id)
+    if(kind==='city'||kind==='town'||kind==='village')setList(true)
+    if(kind==='continent')setLand(true)
+    if(kind==='area'||kind==='country'||kind==='natural'){setLayer(w.id);nav.focus=String(id)}
+    nav.zoom=kind==='city'||kind==='poi'?1.65:1.12
+   }
+   invalidate()
+  }
+  requestAnimationFrame(()=>Array.from(document.querySelectorAll('.tree .nodes .on')).at(-1)?.scrollIntoView({block:'nearest'}))
+ }
+ const brushField=<label>{bi('Radio del pincel','Brush radius')} · {brush} px<input type="range" min="2" max="48" value={brush} onChange={e=>setBrush(Number(e.target.value))}/></label>
+ async function mark(op:Operation,p:Location,value?:Named){
+  if(!world||painting.current)return
+  painting.current=true
+  try{
+   const result=await territory(world,op,p,brush,value,area)
+   if(currentProject.current!==project)return
+   updateWorld(result.world);select(result.id);setLayer(wid)
+   if(op==='paint'||op==='erase')place(op)
+  }catch(e){close();setError(e instanceof Error?e.message:String(e))}
+  finally{painting.current=false}
+ }
  function pick(p:Location|null){
   if(!world)return
-  if(placing){
-   if(!p||p.region<0){setError('Elige un punto sobre tierra firme.');return}
-   setError('')
-   if(placing==='move'&&city){
-    updateWorld({...world,cities:cities.map(c=>c.id===city.id?{...c,...p}:c)})
-   }else{setPoint(p);show('newCity')}
-   place(null)
-  }else select(p&&continents[p.region]?p.region:null)
+  const district=areas.find(r=>r.code===p?.code&&r.continent===p?.region)
+  if(!placing){
+   const shown=district&&(district.kind==='natural'?layers.nature:district.kind==='country'||district.kind==='custom'?layers.political:layers.administrative)
+   select(shown&&(political||nav.zoom>=1.55)?district.id:p&&continents[p.region]?p.region:null)
+   return
+  }
+  if(!p||p.region<0&&placing!=='poi'&&!(placing==='movePOI'&&['lake','ocean','sea'].includes(poi?.kind??''))){setError('Elige un punto sobre tierra firme.');return}
+  if(placing==='paint'||placing==='erase'){void mark(placing,p);return}
+  if(placing==='movePOI'&&p.region>=0&&['lake','ocean','sea'].includes(poi?.kind??'')){setError(bi('Elige una ubicación sobre el líquido.','Choose a location on liquid.'));return}
+  const pos={region:p.region,lat:p.lat,lng:p.lng,areaId:district?.id}
+  setError('')
+  if(placing==='move'&&city){
+   updateWorld({...world,cities:cities.map(c=>c===city?{...c,...pos}:c),
+    pois:pois.map(o=>o.cityId===city.id&&(o.region!==pos.region||o.areaId!==pos.areaId)?{...o,cityId:undefined}:o)})
+  }else if(placing==='movePOI'&&poi){
+   updateWorld({...world,pois:pois.map(o=>o===poi?{...o,...pos,cityId:cities.some(c=>c.id===o.cityId&&c.region===pos.region&&c.areaId===pos.areaId)?o.cityId:undefined}:o)})
+  }else{
+   setPoint(p)
+   show(placing==='poi'?'newPOI':placing==='area'?'newArea':placing==='continent'?'newLand':'newCity')
+  }
+  place(null)
+ }
+ const anchor=dialog==='newPOI'?point:poi
+ const assigned=dialog==='newPOI'?areas.find(r=>r.code===point?.code&&r.continent===point?.region):areas.find(r=>r.id===poi?.areaId)
+ const areaField=<label>{bi('Clasificación','Classification')}<select name="kind" defaultValue={dialog==='editArea'?area?.kind??'admin':'admin'}>{Object.entries(areaNames()).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+ const cityField=<><label>{bi('Clasificación','Classification')}<select name="kind" defaultValue={dialog==='editPOI'?poi?.kind??'':''}>{anchor&&anchor.region>=0&&<option value="">{bi('Lugar de interés','Point of interest')}</option>}{Object.entries(featureNames()).filter(([k])=>!['ocean','sea','lake'].includes(k)===(anchor?.region!==undefined&&anchor.region>=0)).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><p>{assigned?.name??continents[anchor?.region??-1]?.name}</p>
+ <label>{bi('Ciudad asociada','Associated city')}<select name="cityId" defaultValue={dialog==='newPOI'?'':poi?.cityId}>
+ <option value="">{bi('Sin ciudad','No city')}</option>
+ {cities.filter(c=>c.region===anchor?.region&&c.areaId===assigned?.id).map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label></>
+ function savePlace(v:Named,_to:string,_capital:boolean,form:FormData){
+  if(!world)return
+  const kind=String(form.get('kind')||'') as Area['kind']
+  if(dialog==='newArea')v=Object.assign({},v,{kind})
+  if(dialog==='newArea'||dialog==='newLand'){if(point)void mark(dialog==='newArea'?'area':'continent',point,v);return}
+  if(dialog==='editArea')updateWorld({...world,regions:areas.map(a=>a===area?{...a,...v,kind}:a)})
+  else if(anchor){
+   const item={...(dialog==='newPOI'?{}:poi),...v,kind:String(form.get('kind')||'')||undefined,id:dialog==='newPOI'?uid():poi!.id,region:anchor.region,lat:anchor.lat,lng:anchor.lng,areaId:assigned?.id,cityId:String(form.get('cityId')||'')||undefined}
+   updateWorld({...world,pois:dialog==='newPOI'?[...pois,item]:pois.map(o=>o===poi?item:o)})
+   select(item.id)
+  }
  }
  function newSystem(value:Named,_to:string,_capital:boolean,form:FormData){
   const s={...value,light:form.get("light") as System["light"],galaxy,id:uid(),worlds:[]}
@@ -323,7 +438,10 @@ function Editor({library}:{library:Library}){
  function editPlanet(v:Named,to:string,_capital:boolean,form:FormData){
   if(!world)return
   const radius=Number(form.get('radius')??world.radius)
-  const next={...world,...v,radius,continents:radius===world.radius?world.continents:
+  const profile=JSON.parse(String(form.get('profile'))) as PlanetProfile
+  const before=profileOf(world)
+  const recolor=!world.bakedColor&&before.type==='terrestrial'&&(before.color!==profile.color||before.liquidColor!==profile.liquidColor)
+  const next={...world,...v,profile,...recolor?{bakedColor:before.color,bakedLiquid:before.liquidColor}:{},radius,continents:radius===world.radius?world.continents:
    world.continents.map(c=>({...c,areaKm2:c.areaKm2*(radius/world.radius)**2}))}
   if(to===sid)updateWorld(next)
   else{
@@ -334,14 +452,18 @@ function Editor({library}:{library:Library}){
  function saveEntity(v:Named,_to:string,capital:boolean){
   if(!world)return
   if(dialog==='newCity'&&point){
-   const c={...v,...point,capital,id:uid()}
+   const c={...v,...point,areaId:areas.find(a=>a.continent===point.region&&a.code===point.code)?.id,capital,id:uid()}
    updateWorld({...world,cities:[...cities,c]});select(c.id)
   }else if(city)updateWorld({...world,cities:cities.map(c=>c.id===selection?{...c,...v,capital}:c)})
   else if(region)updateWorld({...world,continents:continents.map(c=>c.id===selection?{...c,...v}:c)})
  }
  function remove(){
   if(!star)return
-  if(dialog==='deleteCity'&&world)updateWorld({...world,cities:cities.filter(c=>c.id!==selection)})
+  if(dialog==='deleteGeo'&&world){
+   if(poi)updateWorld({...world,pois:pois.filter(o=>o!==poi)})
+   else if(region||area){void mark(area?'dropArea':'dropLand',{region:region?.id??area!.continent,lat:0,lng:0});return}
+  }
+  if(dialog==='deleteCity'&&world)updateWorld({...world,cities:cities.filter(c=>c.id!==selection),pois:pois.map(o=>o.cityId===selection?{...o,cityId:undefined}:o)})
   if(dialog==='deleteWorld'){
    const rest=star.worlds.filter(w=>w.id!==wid)
    change(unlink({...project,systems:systems.map(s=>s===star?{...star,worlds:rest}:s)},wid));setView({sid,wid:rest[0]?.id??'',system:true});setFlat(false)
@@ -361,13 +483,13 @@ function Editor({library}:{library:Library}){
  function reset(){invalidate();if(node)Object.assign(camera(sid),viewpoint());Object.assign(nav,initial,flat?{lat:0,lng:0}:{})}
  function toggleMap(){
   if(!world)return
-  const pt=city??region
+  const pt=city??poi??region
   Object.assign(nav,initial,pt?{lat:pt.lat,lng:pt.lng,zoom:flat?1.25:2}:flat?{}:{lat:0,lng:0})
   setFlat(!flat)
  }
  useEffect(()=>{
   function key(e:KeyboardEvent){
-   if(home||pending||special||dialog||e.target instanceof HTMLInputElement)return
+   if(home||pending||special||dialog||document.querySelector('dialog[open]')||e.target instanceof HTMLInputElement)return
    if(e.key==='Escape'){if(placing||selection!==null)select(null);else if(world)open(system?wid:undefined);return}
    invalidate()
    if(node){
@@ -411,14 +533,14 @@ function Editor({library}:{library:Library}){
  const description=(value:string)=>project.illustrative&&value===note?tr(value):value
  if(special&&views)return <SymbolicView views={views} isolated={special==='isolated'} mode={mode} lock={lock} project={project.id} back={()=>showSpecial(null)}/>
  const nextSymbol=views&&node?.kind==='outer'?()=>showSpecial('symbol'):undefined
- const confirmName=dialog==='deleteCity'?city?.name:dialog==='deleteWorld'?world?.name:star?.name
+ const confirmName=dialog==='deleteGeo'?(area??poi??region)?.name:dialog==='deleteCity'?city?.name:dialog==='deleteWorld'?world?.name:star?.name
  return <main className={[system?'system':'',placing?'placing':'',flat?'flat':''].join(' ')}>
 
  {home?<Home action={start} last={project.name} busy={working||status==='Guardando'}/>:pending?<div className="empty">
  <h2>{world.name}</h2>
  {generationError?<><p role="alert">{bi('No se pudo generar la geografía.','Unable to generate geography.')}</p><button onClick={()=>setRetry(retry+1)}>{bi('Reintentar','Retry')}</button></>:<>
  <p role="status">{bi('Generando geografía','Generating geography')} · {progress}%</p><progress max="100" value={progress}/></>}
- <button onClick={()=>{setView({sid,wid,system:true});failGeneration(false)}}>{bi('Volver al sistema','Back to system')}</button>
+ <button onClick={()=>{pendingCard.current='';setView({sid,wid,system:true});failGeneration(false)}}>{bi('Volver al sistema','Back to system')}</button>
  </div>:<>
  {(world||inSpace)&&<div className="viewport"><Scene>
  {(!system||node)&&<Environment kind={node&&sceneKind(node.kind)?node.kind:system?"system":"planet"} nav={nav} system={system} pose={node?camera(sid):undefined}/>}
@@ -430,30 +552,32 @@ function Editor({library}:{library:Library}){
  <span className="geoTip glass" hidden/>
  {star&&system&&selected===star.id&&<aside className="glass summary" aria-label={tr('Inspector')}>
  <div className="row"><Sun/>{tr('Estrella')}<button aria-label={tr('Cerrar inspector')} onClick={()=>select(null)}><X/></button></div>
- <h2>{star.name}</h2><p>{star.worlds.length===1?tr("1 planeta"):star.worlds.length+tr(" planetas")}{tr(' · Sistema esquemático')}</p>
+ <h2>{star.sun?.name??star.name}</h2>
+ <p>{star.sun?.description}</p>{gallery(star.sun??{name:star.name,description:''},star)}
+ <button onClick={()=>show('sun')}><Pencil/>{bi('Editar estrella','Edit star')}</button><p>{star.worlds.length===1?tr("1 planeta"):star.worlds.length+tr(" planetas")}{tr(' · Sistema esquemático')}</p>
  <button onClick={()=>focusBody(star.id)}><LocateFixed/>{tr('Enfocar estrella')}</button>
  <button onClick={()=>systemDialog(star)}><Settings2/>{tr('Aspecto estelar')}</button></aside>}
 
  {inspected&&star?.id!==inspected.id&&<aside className="glass summary" aria-label={tr('Inspector')}>
  <div className="row"><Orbit/>{'kind' in inspected?tr(kinds[inspected.kind]):'worlds' in inspected?tr('Sistema estelar'):tr('Planeta')}<button aria-label={tr('Cerrar inspector')} onClick={()=>select(null)}><X/></button></div>
- <h2>{inspected.name}</h2>
+ <h2>{inspected.name}</h2>{gallery(inspected)}
  {star&&system&&<button onClick={()=>focusBody(inspected.id)}><LocateFixed/>{tr('Enfocar planeta')}</button>}
  {inspected.description&&<p className="description">{description(inspected.description)}</p>}
- {'continents' in inspected?inspected.deferred?<p>{tr('Geografía pendiente de generar')}</p>:<p>{inspected.continents.length}{tr(' continentes · ')}{inspected.cities.length}{tr(' ciudades')}</p>:
+ {'continents' in inspected?inspected.deferred?<p>{tr('Geografía pendiente de generar')}</p>:<p>{inspected.continents.length}{tr(' continentes · ')}{inspected.cities.length===1?bi('1 ciudad','1 city'):inspected.cities.length+tr(' ciudades')}</p>:
  'worlds' in inspected?<p>{inspected.worlds.length}{tr(' planetas')}</p>:<p>{nodes.filter(n=>n.parent===selected).length+systems.filter(s=>s.galaxy===selected).length}{tr(' componentes · ')}{inspected.links.length}{tr(' relaciones')}</p>}
  {'kind' in inspected&&inspected.kind==='abstract'?<button onClick={()=>configure(inspected.id)}><Pencil/>{tr('Editar ficha')}</button>:<button onClick={()=>enterItem(inspected.id)}><ArrowUpRight/>{tr('Explorar ')}{inspected.name}</button>}
  </aside>}
  {node&&!inspected&&<>
- <aside className="glass summary" aria-label={tr('Inspector')}>
+ {hiddenInspector!==node.id&&<aside className="glass summary" aria-label={tr('Inspector')}>
  <div className="row"><Orbit style={{color:node.color}}/>{tr(kinds[node.kind])}<button aria-label={tr('Modificar estructura')} onClick={()=>configure(sid)}><Pencil/></button></div>
- <h2>{node.name}</h2>
+ <h2>{node.name}</h2>{gallery(node)}
  {node.description&&<p className="description">{description(node.description)}</p>}
  <p>{tr('Cardinalidad · ')}{node.quantity==='finite'?node.count:node.quantity==='infinite'?tr('Infinita'):tr('Indeterminada')}</p>
  {node.parent&&<button onClick={()=>travel(node.parent)}>{sceneKind(node.kind)?tr('Dentro de'):tr('Asociada a')} {above?.name}<ChevronRight/></button>}
  {node.links.map(l=><button key={l.type+l.target} onClick={()=>travel(l.target)}>{tr(links[l.type])} {targets(project).find(t=>t.id===l.target)?.name}<ChevronRight/></button>)}
  {nodes.filter(t=>t.parent===sid&&!sceneKind(t.kind)).map(t=><button key={t.id} onClick={()=>see(t.id)}>{tr(kinds[t.kind])} · {t.name}<ChevronRight/></button>)}
  {inSpace&&<button onClick={()=>node.kind==='galaxy'?systemDialog():configure()}><Plus/>{node.kind==='galaxy'?tr('Añadir sistema'):tr('Añadir estructura')}</button>}
- </aside>
+ </aside>}
  {!inSpace&&<div className="empty"><Orbit style={{color:node.color}}/><h2>{node.name}</h2><p>{tr(kinds[node.kind])}</p></div>}
  </>}
  {system&&(above||node)&&<footer className="cosmicFooter">
@@ -463,17 +587,22 @@ function Editor({library}:{library:Library}){
  {world&&<button className="glass" onClick={()=>open(selected===star?.id?wid:selected||wid)}><Layers/>{tr('Volver a ')}{selected===star?.id?world.name:inspected?.name??world.name}</button>}</section>
  <div>{node?(references.length>items.length?items.length+tr(' de ')+references.length+tr(' referencias'):items.length===1?tr('1 referencia visible'):items.length+tr(' referencias visibles')):star?.worlds.length===1?tr('1 planeta'):star?.worlds.length+tr(' planetas')}</div></footer>}
  {world&&!system&&<>
- {cities.map(c=><button key={c.id} className={'pin city '+(c.capital?'capital ':'')+(city===c?'selected':'')} onClick={()=>select(c.id)}><i/><span>{c.name}</span></button>)}
- {continents.map(c=><button key={c.id} className={region===c?"pin label selected":"pin label"} onClick={()=>select(c.id)}><span>{c.name}</span></button>)}
+ {cities.map(c=><button key={c.id} data-id={c.id} className={'pin city '+(c.capital?'capital ':'')+(city===c?'selected':'')} onClick={()=>select(c.id)}><i/><span>{c.name}</span></button>)}
+ {continents.map(c=><button key={c.id} data-id={'continent-'+c.id} className={region===c?"pin label selected":"pin label"} onClick={()=>select(c.id)}><span>{c.name}</span></button>)}
+ {pois.map(o=><button key={o.id} data-id={o.id} className={(o.kind&&o.kind!=='infrastructure'?'pin label feature '+o.kind+' ':'pin city landmark ')+(poi===o?'selected':'')} onClick={()=>select(o.id)}><i/><span>{o.name}</span></button>)}
+ {areas.map(a=><button key={a.id} data-id={a.id} className={'pin label area '+(a.kind??'admin')+(area===a?' selected':'')} onClick={()=>{select(a.id);setLayer(wid)}}><span>{a.name}</span></button>)}
  </>}
- {world&&system&&star&&<div className="worldlabels">{star.worlds.map(w=><button key={w.id} aria-pressed={selected===w.id} onClick={()=>inspect(w.id)}>{w.name}<ArrowUpRight/></button>)}<button aria-label={tr('Estrella ')+star.name} aria-pressed={selected===star.id} onClick={()=>inspect(star.id)}>{star.name}</button></div>}
+ {world&&system&&star&&<div className="worldlabels">{star.worlds.map(w=><button key={w.id} aria-pressed={selected===w.id} onClick={()=>inspect(w.id)}>{w.name}<ArrowUpRight/></button>)}<button aria-label={tr('Estrella ')+(star.sun?.name??star.name)} aria-pressed={selected===star.id} onClick={()=>inspect(star.id)}>{star.sun?.name??star.name}</button></div>}
  <header>
-  <button className="brand" onClick={()=>show('projects')} aria-label={tr('Proyectos')}><Orbit/><span>Cosmology Engine</span><ChevronDown/></button>
+  <button className="brand" onClick={()=>show('projects')} aria-label={tr('Proyectos')}><Orbit/><span>{product.name}</span><ChevronDown/></button>
   <nav>
+  {node&&!inspected&&<button aria-label={bi('Alternar inspector','Toggle inspector')} aria-expanded={hiddenInspector!==node.id} onClick={()=>hideInspector(hiddenInspector===node.id?'':node.id)}><PanelRight/></button>}
+  {active&&<button aria-label={bi('Ficha ilustrada','Illustrated card')} title={bi('Ficha ilustrada','Illustrated card')} onClick={()=>show('card')}><BookImage/></button>}
   {scale&&active&&<Discovery key={project.id+scale} project={project.id} scale={scale} active={{...active,description:description(active.description)}}/>}
   {system&&above&&<><button aria-label={tr('Subir a ')+above.name} className="ancestor" onClick={()=>travel(above.id)}>{above.name}</button><ChevronRight className="ancestor"/></>}
   {node&&<button onClick={()=>configure(sid)}><Orbit/>{node.name}</button>}{star&&<button onClick={()=>open()}><Sun/>{label(star)}</button>}{!system&&world&&<><ChevronRight/><button onClick={()=>show('planet')}><Globe2/>{world.name}</button></>}</nav>
-  <small role="status" title={tr(status)}>{status==='Sin guardar'?<CloudOff/>:status==='Guardado local'&&<Check/>}{tr(status)}</small>
+  <div className="workspaceActions"><button aria-label={bi('Catálogo','Catalog')} onClick={()=>show('catalog')}><LayoutGrid/><span>{bi('Catálogo','Catalog')}</span></button>
+  <small role="status" title={tr(status)}>{status==='Sin guardar'?<CloudOff/>:status==='Guardado local'&&<Check/>}{tr(status)}</small></div>
  </header>
  <section className="tree glass" aria-label={tr('Explorador')}>
   <button className="toggle" aria-label={tr('Explorador')} aria-expanded={explore} onClick={()=>setExplore(!explore)}><PanelLeft/>{explore&&tr('Explorador')}</button>
@@ -491,15 +620,41 @@ function Editor({library}:{library:Library}){
  {!world&&!node&&<div className="empty"><h2>{star?star.name:project.name}</h2>
  <p>{star?tr('Genera el primer planeta de este sistema.'):tr('Crea un sistema o añade una estructura desde el explorador.')}</p>
  <button className="save" onClick={()=>star?show('newWorld'):systemDialog()}><Plus/>{star?tr('Generar primer mundo'):tr('Crear sistema estelar')}</button></div>}
+ {world&&(area||poi)&&!system&&!placing&&<aside className="glass" aria-label="Inspector">
+ <div className="row"><MapPin/>{area?areaNames()[area.kind??'admin']:featureNames()[poi?.kind as keyof ReturnType<typeof featureNames>]??bi('Punto de interés','Point of interest')}<button aria-label={tr('Cerrar inspector')} onClick={()=>select(null)}><X/></button></div>
+ <h2>{(area??poi)!.name}<button aria-label={area?bi('Editar región','Edit region'):bi('Editar lugar','Edit place')} onClick={()=>show(area?'editArea':'editPOI')}><Pencil/></button></h2>
+ <p className="description">{(area??poi)!.description}</p>
+ {gallery((area??poi)!)}
+ <p>{world.name}{(area??poi)?.procedural&&bi(' · Procedural, sin ratificar',' · Procedural, unratified')}</p>
+ {area?<><button onClick={()=>focus(area.continent)}>{continents[area.continent]?.name}<ChevronRight/></button>
+ {cities.filter(c=>c.areaId===area.id).map(c=><button key={c.id} onClick={()=>focus(c.id)}><Building2/>{c.name}</button>)}
+ {pois.filter(o=>o.areaId===area.id).map(o=><button key={o.id} onClick={()=>focus(o.id)}><MapPin/>{o.name}</button>)}
+ {brushField}
+ <button onClick={()=>{place('paint');setLayer(wid)}}>{bi('Pintar territorio','Paint territory')}</button>
+ <button onClick={()=>{place('erase');setLayer(wid)}}>{bi('Borrar territorio','Erase territory')}</button>
+ </>:poi&&<>
+ <p>{coordinates(poi.lat,poi.lng)}</p>
+ {poi.region>=0&&<button onClick={()=>focus(poi.region)}>{continents[poi.region]?.name??tr('Isla')}</button>}
+ {assigned&&<button onClick={()=>{select(assigned.id);setLayer(wid)}}>{assigned.name}</button>}
+ {poi.cityId&&<button onClick={()=>focus(poi.cityId!)}>{cities.find(c=>c.id===poi.cityId)?.name}</button>}
+ <button onClick={()=>place('movePOI')}><Move/>{bi('Mover lugar','Move place')}</button>
+ </>}
+ <button className="danger" onClick={()=>show('deleteGeo')}><Trash2/>{tr('Eliminar')}</button>
+ </aside>}
  {entity&&!placing&&<aside className="glass" aria-label={tr('Inspector')}>
  <div className="row">{city?<MapPin/>:<Mountain/>}{city?(city.capital?'Capital':tr('Ciudad')):tr('Continente')}<button aria-label={tr('Cerrar inspector')} onClick={()=>select(null)}><X/></button></div>
  <h2>{entity.name}<button aria-label={city?tr('Editar ciudad'):tr('Renombrar continente')} onClick={()=>show('entity')}><Pencil/></button></h2>
  {entity.description&&<p className="description">{description(entity.description)}</p>}
+ {gallery(entity)}
+ {city&&areas.filter(a=>a.id===city.areaId).map(a=><button key={a.id} onClick={()=>{select(a.id);setLayer(wid)}}>{a.name}</button>)}
+ {city&&pois.filter(o=>o.cityId===city.id).map(o=><button key={o.id} onClick={()=>focus(o.id)}>{o.name}</button>)}
  {city?<><p>{coordinates(city.lat,city.lng)}</p>
  {continents[city.region]?<button onClick={()=>focus(city.region)}><Mountain/>{continents[city.region].name}<ChevronRight/></button>:<p>{tr('Isla')}</p>}
  <button onClick={()=>place('move')}><Move/>{tr('Mover ciudad')}</button>
  <button className="danger" onClick={()=>show('deleteCity')}><Trash2/>{tr('Eliminar ciudad')}</button></>:region&&<>
  <p>{Math.round(region.areaKm2).toLocaleString(lang==='en'?'en-US':'es-PE')} km²</p>
+ {areas.filter(a=>a.continent===region.id).map(a=><button key={a.id} onClick={()=>{setLayer(wid);select(a.id)}}><Layers/>{a.name}</button>)}
+ <button className="danger" onClick={()=>show('deleteGeo')}>{bi('Eliminar continente','Delete continent')}</button>
  <h3>{tr('Ciudades')}</h3>{cities.filter(c=>c.region===region.id).map(c=><button key={c.id} onClick={()=>focus(c.id)}><MapPin/>{c.name}<ChevronRight/></button>)}
  <button onClick={()=>place('new')}><MapPinPlus/>{tr('Añadir ciudad')}</button></>}
  </aside>}
@@ -508,20 +663,33 @@ function Editor({library}:{library:Library}){
  <select aria-label={tr('Modo de exploración')} title={tr('Modo de exploración')} value={mode} onChange={e=>{setPrefs({mode:e.target.value as Mode})}}>
  {Object.entries(modes).map(([id,m])=><option key={id} value={id}>{tr(m.label)}</option>)}</select>
  {!system&&<>
-  <button aria-label={flat?tr('Globo 3D'):tr('Mapa 2D')} title={flat?tr('Globo 3D'):tr('Mapa 2D')} onClick={toggleMap}>{flat?<Globe2/>:<MapIcon/>}<span>{flat?'3D':'2D'}</span></button>
+  {world&&!gaseous(world)&&<button aria-label={bi('Capas cartográficas','Map layers')} title={bi('Capas cartográficas','Map layers')} onClick={()=>show('layers')}><MapIcon/></button>}
+  {world&&!gaseous(world)&&<button aria-label={flat?tr('Globo 3D'):tr('Mapa 2D')} title={flat?tr('Globo 3D'):tr('Mapa 2D')} onClick={toggleMap}>{flat?<Globe2/>:<MapIcon/>}<span>{flat?'3D':'2D'}</span></button>}
   {world?.territories&&<button title={tr('Territorios aproximados')} aria-label={tr('Territorios aproximados')} aria-pressed={political} onClick={()=>setLayer(political?'':wid)}><Layers/></button>}
-  <button aria-label={tr('Añadir ciudad al mapa')} title={tr('Añadir ciudad')} onClick={()=>{select(null);place('new')}}><MapPinPlus/></button>
+  {world&&!gaseous(world)&&<button aria-label={tr('Añadir ciudad al mapa')} title={tr('Añadir ciudad')} onClick={()=>{select(null);place('new')}}><MapPinPlus/></button>}
  </>}
  {system&&star&&<button aria-label={tr('Órbitas')} title={tr('Mostrar u ocultar órbitas')} aria-pressed={rings} onClick={()=>{setPrefs({orbits:!rings})}}><Orbit/></button>}
  <button aria-label={tr('Restablecer vista')} title={tr('Restablecer vista')} onClick={reset}><LocateFixed/></button>
  <button aria-label={tr('Acercar')} onClick={()=>zoom(1.28)}><Plus/></button><button aria-label={tr('Alejar')} onClick={()=>zoom(1/1.28)}><Minus/></button></div>
  {world&&!(system&&above)&&<footer><div>{system?tr('Vista esquemática'):<span id="scale" title={tr('Escala aproximada en el centro')}/>}</div>
  <button className="glass" onClick={()=>open(system&&selected!==star?.id?selected||wid:system?wid:undefined)}><Layers/>{system?tr('Volver a ')+(selected===star?.id?world.name:inspected?.name??world.name):tr('Ver sistema estelar')}</button>
- <div>{system?(star?.worlds.length===1?tr('1 planeta'):star?.worlds.length+tr(' planetas')):political?tr('Territorios aproximados'):world.name+' · '+(cities.length?cities.length+tr(' ciudades'):tr('Solo terreno'))}</div></footer>}
+ <div>{system?(star?.worlds.length===1?tr('1 planeta'):star?.worlds.length+tr(' planetas')):political?tr('Territorios aproximados'):world.name+' · '+(gaseous(world)?bi('Vista atmosférica','Atmospheric view'):cities.length===1?bi('1 ciudad','1 city'):cities.length?cities.length+tr(' ciudades'):tr('Solo terreno'))}</div></footer>}
  </>}
- {political&&!placing&&!error&&<div className="notice glass"><span>{tr('Territorios aproximados · La división puede interrumpirse a 180°.')}</span><button onClick={()=>setLayer('')}>{tr('Ocultar')}</button></div>}
- {!dialog&&(error||placing)&&<div className="notice glass" role="status"><span>{tr(error)||(placing==='move'?tr('Elige la nueva ubicación en tierra'):tr('Selecciona en tierra dónde añadir la ciudad'))}</span><button onClick={()=>{place(null);setError('')}}>{tr(placing?'Cancelar':'Cerrar')}</button></div>}
+ {political&&!areas.length&&!placing&&!error&&<div className="notice glass"><span>{tr('Territorios aproximados · La división puede interrumpirse a 180°.')}</span><button onClick={()=>setLayer('')}>{tr('Ocultar')}</button></div>}
+ {!dialog&&(error||placing)&&<div className="notice glass" role="status"><span>{tr(error)||(placing==='paint'||placing==='erase'?bi('Pulsa en el mapa para aplicar el pincel.','Click the map to apply the brush.'):placing==='poi'||placing==='movePOI'?bi('Selecciona una ubicación en el mapa.','Choose a location on the map.'):placing&&placing!=='new'&&placing!=='move'?bi('Selecciona una ubicación en tierra firme.','Choose a point on land.'):placing==='move'?tr('Elige la nueva ubicación en tierra'):tr('Selecciona en tierra dónde añadir la ciudad'))}</span><button onClick={()=>{place(null);setError('')}} >{placing==='paint'||placing==='erase'?bi('Terminar','Finish'):tr(placing?'Cancelar':'Cerrar')}</button></div>}
  </>}
+ {dialog==='layers'&&<MapLayers close={close}/>}
+ {dialog==='catalog'&&<Catalog project={project} close={close} go={locateEntry} toggle={r=>patchEntity(r.item,{favorite:!r.item.favorite},r.kind==='sun'?r.system:undefined)}/>}
+ {dialog==='card'&&active&&<Modal title={active.name} close={close}>
+ <p>{node?tr(kinds[node.kind]):tr(system?'Sistema estelar':'Planeta')} · {node?above?.name??project.name:system?above?.name??project.name:star?.name}</p>
+ <p className="description">{description(active.description)}</p>
+ {!node&&!system&&world&&<p>{term(profileOf(world).type)} · {term(profileOf(world).habitability)} · {term('civilization')}: {term(profileOf(world).civilization)}</p>}
+ {gallery(active)}
+ <button onClick={()=>node?configure(node.id):system?systemDialog(star):show('planet')}><Pencil/>{bi('Editar ficha','Edit card')}</button>
+ </Modal>}
+ {dialog==='sun'&&star&&<Details title={bi('Editar estrella','Edit star')} entity={star.sun??{name:star.name,description:''}} close={close} submit={v=>updateStar({...star,sun:{...star.sun,...v}})}/>}
+ {(dialog==='newPOI'||dialog==='editPOI')&&<Details title={dialog==='newPOI'?bi('Nuevo punto de interés','New point of interest'):bi('Editar lugar','Edit place')} close={close} entity={dialog==='editPOI'?poi:undefined} extra={cityField} submit={savePlace}/>}
+ {(dialog==='newArea'||dialog==='editArea'||dialog==='newLand')&&<Details title={dialog==='newLand'?bi('Nuevo continente','New continent'):dialog==='newArea'?bi('Nueva región','New region'):bi('Editar región','Edit region')} close={close} entity={dialog==='editArea'?area:undefined} extra={<>{dialog!=='newLand'&&areaField}{dialog!=='editArea'&&brushField}</>} submit={savePlace}/>}
  {dialog==='settings'&&<Settings close={close}/>}
  {dialog==='about'&&<About close={close}/>}
  {(dialog==='wizard'||dialog==='guide')&&<Wizard project={dialog==='guide'?project:undefined} current={dialog==='guide'?sid:undefined} close={close} done={activate}/>}
@@ -536,10 +704,7 @@ function Editor({library}:{library:Library}){
 
  {home&&!dialog&&error&&<div className="notice glass" role="alert">{tr(error)}<button onClick={close}>{tr('Cerrar')}</button></div>}
  {dialog==='projects'&&<Modal title={tr('Proyectos')} close={close}>
-  <div className="projects">{Object.entries(catalog).map(([id,name])=><div className="row" key={id}>
-   <button disabled={working||status==='Guardando'} className={id===project.id?'on':''} onClick={()=>task(async()=>activate((await load(id)).project))}><FolderOpen/>{name}{id===project.id&&<Check/>}</button>
-   {id===project.id&&<button aria-label={tr('Editar proyecto')} onClick={()=>show('project')}><Pencil/></button>}
-  </div>)}</div>
+  <ProjectList catalog={catalog} current={project.id} busy={working||status==='Guardando'} open={id=>task(async()=>activate((await load(id)).project))} edit={()=>show('project')}/>
   <div className="menu">
    {!home&&<button onClick={()=>{close();setHome(true)}}><Orbit/>{bi('Inicio','Home')}</button>}
    <button onClick={()=>show('settings')}><Settings2/>{bi('Configuración','Settings')}</button>
@@ -548,7 +713,6 @@ function Editor({library}:{library:Library}){
    <button disabled={working} onClick={()=>task(()=>downloadProject({...project,focus:here||undefined}))}><Download/>{tr('Exportar proyecto')}</button>
    <button disabled={working} onClick={()=>file.current?.click()}><Upload/>{tr('Importar proyecto')}</button>
    {template&&<button disabled={working} onClick={()=>task(async()=>activate({...await starter(),id:uid(),name:template!.name+tr(' · Copia')}))}><Orbit/>{tr('Crear copia de ')}{template.name}</button>}
-   <button disabled={working} onClick={()=>activate({...example(),id:uid(),name:tr('Ejemplo original')})}><Orbit/>{tr('Abrir ejemplo original')}</button>
   </div>
   {working&&<p>{tr('Procesando archivo…')}</p>}
   {error&&<p role="alert">{tr(error)}</p>}
@@ -572,12 +736,14 @@ function Editor({library}:{library:Library}){
  {dialog==='planet'&&world&&<Details title={tr('Editar planeta')} entity={world} systems={systems} systemId={sid} close={close} submit={editPlanet} extra={<>
   <label>{bi('Radio (km)','Radius (km)')}<input name="radius" type="number" step="any" min="0.000001" required defaultValue={world.radius}/></label>
   <p>{tr('Semilla ')}{world.seed}</p>
+  <ProfileFields key={world.id} initial={profileOf(world)} editing/>
   {world.template&&<button type="button" onClick={()=>show('regenerate')}><Globe2/>{bi('Regenerar geografía','Regenerate geography')}</button>}
   <button className="danger" type="button" onClick={()=>show('deleteWorld')}><Trash2/>{tr('Eliminar planeta')}</button></>}/>}
  {dialog==='entity'&&entity&&<Details title={city?tr('Editar ciudad'):tr('Editar continente')} close={close} entity={entity} capital={city?.capital} submit={saveEntity}/>}
  {dialog==='newCity'&&<Details title={tr('Añadir ciudad')} action="Crear ciudad" close={close} capital={false} submit={saveEntity}/>}
  {dialog?.startsWith('delete')&&<Modal title={tr('Eliminar ')+confirmName} close={close}>
-  <p>{dialog==='deleteWorld'?tr('Se perderán el planeta, sus ciudades y sus cambios. '):''}{tr('Esta acción no se puede deshacer.')}</p>
+  {dialog==='deleteGeo'&&region&&<p>{bi('Se quitarán la clasificación continental y sus regiones. La tierra y los marcadores se conservarán.','The continent and its regions will be unassigned. Land and markers will be retained.')}</p>}
+ <p>{dialog==='deleteWorld'?tr('Se perderán el planeta, sus ciudades y sus cambios. '):''}{tr('Esta acción no se puede deshacer.')}</p>
   <div className="actions"><button onClick={close}>{tr('Cancelar')}</button><button className="danger" onClick={remove}>{tr('Eliminar')}</button></div>
  </Modal>}
  </main>

@@ -1,4 +1,4 @@
-name: Deploy Cosmology Engine
+name: Deploy Continuum
 on:
   push:
     branches: [main]

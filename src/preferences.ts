@@ -5,11 +5,12 @@ export const profiles={
  balanced:{density:100,resolution:100,fps:0},
  quality:{density:135,resolution:130,fps:0}
 }
-export const defaults={...profiles.balanced,mode:'normal' as Mode,orbits:true,labels:true,cards:true,reduce:false,lang:'es' as 'es'|'en'}
+export const defaults={layers:{surface:true,continents:true,political:true,administrative:true,water:true,nature:true,settlements:true,places:true,grid:false},...profiles.balanced,mode:'normal' as Mode,orbits:true,labels:true,cards:true,catalogList:false,catalogType:false,reduce:false,lang:'es' as 'es'|'en'}
 type Pref=typeof defaults
 const saved=localStorage.getItem('exploration')
 let prefs:Pref={...defaults,mode:saved==='fast'||saved==='cinema'?saved:'normal',orbits:localStorage.getItem('orbitLines')!=='off'}
 try{prefs={...prefs,...JSON.parse(localStorage.getItem('cosmos.preferences')||'{}')}}catch{/* use defaults */}
+prefs.layers={...defaults.layers,...prefs.layers}
 if(!['fast','normal','cinema'].includes(prefs.mode))prefs.mode=defaults.mode
 if(![0,30,60,90,120].includes(prefs.fps))prefs.fps=defaults.fps
 if(!Number.isFinite(prefs.resolution)||prefs.resolution<60||prefs.resolution>200)prefs.resolution=defaults.resolution

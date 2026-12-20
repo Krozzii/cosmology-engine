@@ -200,3 +200,9 @@ header{background:linear-gradient(100deg,#080e18f5,#0b1523ee,#080e18f5)}
 
 
 ::view-transition{pointer-events:none}
+.geoList summary{font-size:13px;padding:9px 6px;cursor:pointer;color:var(--mint)}
+.geoList button.child{padding-left:9px}
+.pin.landmark i{border-radius:2px;transform:rotate(45deg);background:#ffd18c}
+.pin.landmark span{color:#ffe3b3}
+aside input[type=range]{width:100%;accent-color:var(--mint)}
+aside label{font-size:12px}

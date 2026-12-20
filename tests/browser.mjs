@@ -13,6 +13,7 @@ const shot=name=>process.env.CAPTURE?p.screenshot({path:'.test-'+name+'.png'}):n
 try{
  await p.goto('http://127.0.0.1:5173/#editor')
  await p.getByRole('button',{name:'Proyectos',exact:true}).click({timeout:45000})
+ await p.getByText('Archivo',{exact:true}).click()
  await p.getByRole('button',{name:'Atlas de ejemplo',exact:true}).click()
  await visible(btn('Goravale'));await settle();await shot('oria')
  await p.mouse.click(690,450)

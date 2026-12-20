@@ -1,12 +1,12 @@
 {
-  "name": "cosmology-engine",
+  "name": "continuum",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "test": "node tests/browser.mjs && node tests/editor.mjs && node tests/space.mjs && node tests/starter.mjs && node tests/symbolic.mjs && node tests/stellar.mjs && node tests/product.mjs",
+    "test": "node tests/browser.mjs && node tests/editor.mjs && node tests/space.mjs && node tests/starter.mjs && node tests/symbolic.mjs && node tests/stellar.mjs && node tests/product.mjs && node tests/worldbuilding.mjs && node tests/catalog.mjs && node tests/atlas.mjs && node tests/atlas-legacy.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
   },
   "dependencies": {
