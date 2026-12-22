@@ -2,11 +2,11 @@
 
 **Space. Time. Imagination.** · [Español](README.es.md) · [Release notes](CHANGELOG.md)
 
-[GitHub](https://github.com/Krozzii/cosmology-engine) · [Live demo](https://krozzii.github.io/cosmology-engine/) · [v1.2.1](https://github.com/Krozzii/cosmology-engine/releases/tag/v1.2.1)
+[GitHub](https://github.com/Krozzii/Continuum) · [Live demo](https://krozzii.github.io/Continuum/) · [v1.2.2](https://github.com/Krozzii/Continuum/releases/tag/v1.2.2)
 
-Create fictional worlds and explore them in 3D, from a single planet to custom cosmologies and symbolic metafictional views. Continuum runs locally in your browser, in English or Spanish. No account, paid API or application server is required.
+Continuum is an engine for creating and exploring fictional worlds in 3D, from planetary geography to the most abstract structures of your own cosmologies. It runs locally in your browser, in English or Spanish. No account, paid API or application server is required.
 
-**v1.2.1 · Planetary & Cartographic Update**
+**v1.2.2 · Editorial Refinement**
 
 The public ArkFates Desire template uses the official names **VII · Codex Absoluto** and **VIII · Origen Primordial** in both languages.
 
@@ -47,10 +47,10 @@ Timelines, calendars, travel and historical states are possibilities for future 
 
 ```sh
 npm run build
-npm run preview -- --base /cosmology-engine/
+npm run preview -- --base /Continuum/
 ```
 
-Check [the subpath preview](http://127.0.0.1:4173/cosmology-engine/). Serve only the contents of `dist/` over HTTPS, including the worker, images and notices. Relative paths support the domain root or a project subdirectory such as GitHub Pages. Use a trailing slash. Opening files directly or exposing the development server is unsupported.
+Check [the subpath preview](http://127.0.0.1:4173/Continuum/). Serve only the contents of `dist/` over HTTPS, including the worker, images and notices. Relative paths support the domain root or a project subdirectory such as GitHub Pages. Use a trailing slash. Opening files directly or exposing the development server is unsupported.
 
 ## Credits and rights
 

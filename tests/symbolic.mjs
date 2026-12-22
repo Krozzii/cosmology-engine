@@ -85,7 +85,7 @@ try{
  await wheel(-4000);await stage('symbol')
  await wheel(-600)
  await btn(t.outer,tree).waitFor()
- console.log('Secuencia reversible, pausa, negro y blanco OK')
+ console.log('Secuencia reversible, pausa y transiciones OK')
  for(const mode of ['cinema','fast']){
   await p.getByLabel('Modo de exploración').selectOption(mode)
   await click(symbol[1])

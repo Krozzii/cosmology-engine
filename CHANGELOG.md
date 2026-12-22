@@ -1,5 +1,11 @@
 # Changelog
 
+## Continuum v1.2.2 — Editorial Refinement
+
+**English** — Updated the public description and discovery cards in both languages. The cards for VII · Codex Absoluto and VIII · Origen Primordial now use the same non-canonical representation notice. Visuals, navigation and saved projects are unchanged.
+
+**Español** — Se revisaron la presentación pública y las fichas de descubrimiento en ambos idiomas. Las fichas de VII · Codex Absoluto y VIII · Origen Primordial comparten el aviso de representación simbólica no canónica. Se conservan las imágenes, la navegación y los proyectos guardados.
+
 ## Continuum v1.2.1
 
 **English** — Restored **VII · Codex Absoluto** and **VIII · Origen Primordial** in the public ArkFates Desire template in Spanish and English. Symbolic visuals, navigation and saved project formats are unchanged.
@@ -33,6 +39,6 @@
 - Use guided creation, advanced editing, bilingual controls and persistent graphics settings.
 - Store projects in IndexedDB and exchange versioned `.cosmos.json` files.
 - Support static subpaths, wrap planetary territory calculations across the antimeridian and preserve older example texture paths.
-- Separate the public sample and local editorial material. Include runtime license notices.
+- Include runtime license notices.
 
-Existing generated maps retain their original borders. The public sample contains illustrative symbolic views and excludes reserved material.
+Existing generated maps retain their original borders. The sample includes symbolic, non-canonical representations.

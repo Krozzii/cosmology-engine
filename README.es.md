@@ -2,11 +2,11 @@
 
 **Space. Time. Imagination.** · [English](README.md) · [Notas de lanzamiento](CHANGELOG.md)
 
-[GitHub](https://github.com/Krozzii/cosmology-engine) · [Demo en vivo](https://krozzii.github.io/cosmology-engine/) · [v1.2.1](https://github.com/Krozzii/cosmology-engine/releases/tag/v1.2.1)
+[GitHub](https://github.com/Krozzii/Continuum) · [Demo en vivo](https://krozzii.github.io/Continuum/) · [v1.2.2](https://github.com/Krozzii/Continuum/releases/tag/v1.2.2)
 
-Crea mundos ficticios y explóralos en 3D, desde un planeta hasta cosmologías personalizadas y representaciones metaficcionales simbólicas. Funciona en el navegador, en español e inglés, sin cuentas, servicios de pago ni servidor de aplicación obligatorio.
+Continuum es un motor de creación y exploración 3D de mundos ficticios, desde la geografía de un planeta hasta las estructuras más abstractas de tus propias cosmologías. Funciona en el navegador, en español e inglés, sin cuentas, servicios de pago ni servidor de aplicación obligatorio.
 
-**v1.2.1 · Planetary & Cartographic Update**
+**v1.2.2 · Editorial Refinement**
 
 La plantilla pública de ArkFates Desire utiliza los nombres oficiales **VII · Codex Absoluto** y **VIII · Origen Primordial** en ambos idiomas.
 
@@ -47,10 +47,10 @@ Las cronologías, calendarios, viajes y estados históricos quedan para una posi
 
 ```sh
 npm run build
-npm run preview -- --base /cosmology-engine/
+npm run preview -- --base /Continuum/
 ```
 
-Comprueba [la vista previa](http://127.0.0.1:4173/cosmology-engine/). Sirve únicamente el contenido de `dist/` mediante HTTPS, incluidos el worker, las imágenes y los avisos. Las rutas relativas admiten la raíz del dominio o una subcarpeta de GitHub Pages con barra final. Evita abrir el HTML directamente o exponer el servidor de desarrollo.
+Comprueba [la vista previa](http://127.0.0.1:4173/Continuum/). Sirve únicamente el contenido de `dist/` mediante HTTPS, incluidos el worker, las imágenes y los avisos. Las rutas relativas admiten la raíz del dominio o una subcarpeta de GitHub Pages con barra final. Evita abrir el HTML directamente o exponer el servidor de desarrollo.
 
 ## Créditos y derechos
 
